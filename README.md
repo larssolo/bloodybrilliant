@@ -66,7 +66,8 @@ Ingen build og ingen afhængigheder. Det eneste eksterne er Google Fonts.
 
 ### Styring
 
-- **Scroll / swipe** driver fortællingen. **Piltaster, PageUp/PageDown, mellemrum, Home** virker også.
+- **Scroll / swipe** driver fortællingen. Når verden er blevet genfødt, kan man scrolle baglæns forbi starten og bakke hele fortællingen igennem fra slutningen.
+- **▶ PLAY** i headeren (på mobil i burgermenuen) får fortællingen til at scrolle af sig selv og fortsætte rundt gennem genfødslen; **■ STOP** standser den. Scroller man selv, stopper afspilningen. **Piltaster, PageUp/PageDown, mellemrum, Home** virker også.
 - **Kapitel-skinnen** til højre hopper direkte til et kapitel. På mobil er den erstattet af en **burgermenu** øverst til højre med lyd, kaos, alle kapitler og kodekid-linket.
 - **Trekanten** i hjørnet er kaos-knappen. Hvert klik slår en ny tilfældig blanding af 2–4 effekter til: spejl, på hovedet, regnbue-hjerne, negativ, noir, turbo, slowmotion, glitch-storm, jordskælv, søsyge, stroboskop, warp-puls, 8-bit og smeltning. Et langt tryk på trekanten eller Esc genskaber ordenen.
 - **Trackpad, vandret swipe** giver vind.
