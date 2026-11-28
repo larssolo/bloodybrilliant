@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&amp;family=Inter:wght@400;500;600&amp;family=Rokkitt:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&amp;family=Inter:wght@400;500;600&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"AboutPage","@id":"https://www.bloodybrilliant.xyz/about#page","url":"https://www.bloodybrilliant.xyz/about","name":"About Bloody Brilliant and Lars Sohl","inLanguage":"en","isPartOf":{"@id":"https://www.bloodybrilliant.xyz/#website"},"about":{"@id":"https://www.bloodybrilliant.xyz/#work"},"mainEntity":{"@id":"https://www.bloodybrilliant.xyz/about#lars"},"primaryImageOfPage":"https://www.bloodybrilliant.xyz/assets/lars-sohl.webp","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Bloody Brilliant","item":"https://www.bloodybrilliant.xyz/"},{"@type":"ListItem","position":2,"name":"About","item":"https://www.bloodybrilliant.xyz/about"}]}},
@@ -58,7 +58,7 @@ body{margin:0;color:var(--ink);font:400 17px/1.62 Inter,system-ui,sans-serif;bac
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:2px}a:hover{color:var(--orange)}
 .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 20px;overflow-x:clip}
-h1,h2,h3,summary,ol.ch b{font-family:Rokkitt,Georgia,serif;color:#111}
+h1,h2,h3,summary,ol.ch b,.roles li{font-family:Shrikhand,Georgia,serif;font-weight:400;color:#111}
 header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;font-size:11px;font-weight:600;letter-spacing:.16em}
 header.top a{color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:9px 14px;display:inline-block;transition:transform .3s cubic-bezier(.3,1.8,.4,1)}
 header.top a:first-child{transform:rotate(-2deg)}header.top a:last-child{transform:rotate(2.5deg)}
@@ -66,16 +66,17 @@ header.top a:hover{color:var(--ink);transform:rotate(0) scale(1.06);background:v
 /* hero: The Unreal North */
 .hero{position:relative;display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:center;padding:40px 0 120px}
 .kicker{display:inline-block;margin:0 0 14px;padding:4px 12px;font-size:12px;font-weight:600;letter-spacing:.18em;background:var(--ink);color:var(--paper);border-radius:6px;transform:rotate(-3deg)}
-h1{margin:0 0 22px;font-weight:800;font-size:clamp(46px,8vw,96px);line-height:.92;letter-spacing:-.01em}
+h1{margin:0 0 22px;font-size:clamp(42px,7vw,84px);line-height:1.02;letter-spacing:0}
 h1 .w{display:inline-block;white-space:nowrap}
-h1 .l{display:inline-block;transition:transform .35s cubic-bezier(.3,1.8,.4,1),color .2s}
+h1 .l{display:inline-block;transition:transform .35s cubic-bezier(.3,1.8,.4,1),color .2s;animation:drop .9s cubic-bezier(.25,1.55,.45,1) backwards;animation-delay:calc(var(--i) * 45ms + 150ms)}
+@keyframes drop{0%{opacity:0;transform:translateY(-1.1em) rotate(-14deg) scale(.6)}60%{opacity:1}100%{transform:none}}
 h1 .l:hover{transform:translateY(-.16em) rotate(-8deg) scale(1.12);color:var(--orange)}
 h1 .u .l{color:var(--orange)}
 .lede{margin:0;font-size:19px;color:var(--soft);max-width:34em;background:rgba(255,250,240,.75);padding:14px 18px;border-radius:18px 30px 16px 26px;border:2px dashed rgba(28,35,51,.25);transform:rotate(-.6deg)}
 .photo{margin:0;position:relative;transform:rotate(3deg);transition:transform .5s cubic-bezier(.3,1.6,.4,1);perspective:900px}
 .photo .frame{position:relative;border-radius:26px 40px 22px 34px;border:3px solid var(--ink);overflow:hidden;background:var(--lav);transform-style:preserve-3d;transition:transform .2s}
 .photo img{display:block;width:100%;height:auto;aspect-ratio:734/918;object-fit:cover}
-.photo figcaption{margin-top:16px;font:700 13px/1.35 Rokkitt,Georgia,serif;letter-spacing:.08em;color:#111;text-transform:uppercase;background:var(--card);display:inline-block;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;transform:rotate(-4deg)}
+.photo figcaption{margin-top:16px;font:700 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#111;text-transform:uppercase;background:var(--card);display:inline-block;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;transform:rotate(-4deg)}
 .photo .tape{position:absolute;top:-14px;left:50%;width:110px;height:30px;margin-left:-55px;background:rgba(246,195,51,.75);transform:rotate(-6deg);z-index:2;border-radius:3px}
 .troll{position:absolute;right:-34px;bottom:58px;width:86px;transform:translateX(30px) rotate(14deg);transition:transform .6s cubic-bezier(.3,1.7,.4,1);z-index:-1;cursor:pointer}
 .photo:hover .troll,.troll.peek{transform:translateX(-4px) rotate(4deg)}
@@ -86,9 +87,9 @@ section{position:relative;margin:0 0 70px;padding:38px 38px 32px;border:3px soli
 section.away{opacity:0;transform:translateY(60px) rotate(var(--r0,4deg)) scale(.96)}
 section:nth-of-type(odd){--r:-1.1deg}section:nth-of-type(even){--r:1.2deg}
 section{transform:rotate(var(--r))}
-h2{display:inline-block;margin:0 0 18px;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1;transform:rotate(-2deg) skewX(-6deg);position:relative}
+h2{display:inline-block;margin:0 0 18px;font-size:clamp(32px,5vw,50px);line-height:1;transform:rotate(-2deg) skewX(-6deg);position:relative}
 h2::after{content:"";position:absolute;left:-6px;right:-10px;bottom:-2px;height:.32em;z-index:-1;background:url(assets/bloom-carnival.svg) 0 0/120px;opacity:.55;border-radius:6px;transform:rotate(1deg)}
-h3{margin:30px 0 10px;font-weight:700;font-size:26px;line-height:1.2}
+h3{margin:30px 0 10px;font-size:24px;line-height:1.2}
 p{margin:0 0 14px;max-width:42em}
 /* II · The Singing Sky */
 #story{background:radial-gradient(circle at 80% 10%,#2f2a8a 0,#14185a 45%,#0b0e3a 100%);color:#f4eedd}
@@ -101,8 +102,8 @@ p{margin:0 0 14px;max-width:42em}
 ol.ch{margin:12px 0 0;padding:0;list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 ol.ch li{position:relative;counter-increment:c;padding:16px 16px 14px 56px;background:var(--c,#fffaf0);color:var(--ink);border:2.5px solid var(--ink);border-radius:20px 28px 18px 24px;transform:rotate(var(--t,0deg));transition:transform .45s cubic-bezier(.3,1.7,.4,1)}
 ol.ch li:hover{transform:rotate(0) translateY(-6px) scale(1.03);z-index:2}
-ol.ch li::before{content:counter(c,upper-roman);position:absolute;left:12px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--c,#fffaf0);font:800 13px/34px Rokkitt,Georgia,serif;text-align:center}
-ol.ch b{display:block;font-weight:800;font-size:21px;line-height:1.15;margin-bottom:4px}
+ol.ch li::before{content:counter(c,upper-roman);position:absolute;left:12px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--c,#fffaf0);font:700 12px/34px Inter,system-ui,sans-serif;text-align:center}
+ol.ch b{display:block;font-size:19px;line-height:1.15;margin-bottom:4px}
 ol.ch span{display:block;color:#2a3045;font-size:14.5px;line-height:1.5}
 ol.ch li:nth-child(1){--c:#ffe1c2;--t:-1.5deg}ol.ch li:nth-child(2){--c:#d8dcff;--t:1.2deg}ol.ch li:nth-child(3){--c:#bfeadb;--t:-.8deg}
 ol.ch li:nth-child(4),ol.ch li:nth-child(5),ol.ch li:nth-child(6),ol.ch li:nth-child(7),ol.ch li:nth-child(8){--c:#2a2433;color:#f4eedd}
@@ -125,7 +126,7 @@ ol.ch li:nth-child(11){background:linear-gradient(rgba(254,227,220,.9),rgba(254,
 @keyframes swing{50%{transform:rotate(9deg)}0%,100%{transform:rotate(-9deg)}}
 .lars{display:grid;grid-template-columns:1fr;gap:6px}
 .roles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
-.roles li{font:800 18px/1 Rokkitt,Georgia,serif;padding:8px 14px;border-radius:12px;background:#f6c333;color:#111;transform:rotate(var(--t,-2deg))}
+.roles li{font-size:17px;line-height:1;padding:8px 14px;border-radius:12px;background:#f6c333;color:#111;transform:rotate(var(--t,-2deg))}
 .roles li:nth-child(2){--t:2deg;background:#ff8fc0}.roles li:nth-child(3){--t:-1deg;background:#8fdcc0}.roles li:nth-child(4){--t:3deg;background:#cdb6ff}
 ul.skills{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0;padding:0;list-style:none}
 ul.skills li{padding:7px 13px;border:2px solid #e9f1ea;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;transition:transform .4s cubic-bezier(.3,1.8,.4,1),background .2s,color .2s}
@@ -140,7 +141,7 @@ ul.skills li.spin{animation:spin .7s cubic-bezier(.3,1.5,.4,1)}
 #faq{background:linear-gradient(rgba(255,250,240,.93),rgba(255,250,240,.93)),url(assets/bloom-pods.svg) 0 0/220px}
 details{border-bottom:2px dashed rgba(28,35,51,.2);padding:14px 0;transition:transform .3s}
 details:hover{transform:translateX(6px) rotate(-.4deg)}
-summary{cursor:pointer;font-weight:700;font-size:23px;line-height:1.3;list-style:none}
+summary{cursor:pointer;font-size:21px;line-height:1.3;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";float:right;display:inline-block;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--card);text-align:center;font:600 20px/32px Inter,system-ui,sans-serif;transition:transform .4s cubic-bezier(.3,1.8,.4,1)}
 details[open] summary::after{transform:rotate(225deg);background:var(--orange)}
@@ -149,7 +150,7 @@ details p{margin:10px 0 0;color:var(--soft);animation:pop .4s cubic-bezier(.3,1.
 /* XI · The Bloom */
 #dansk{background:url(assets/bloom-carnival.svg) 0 0/260px;padding:26px}
 #dansk .da{background:var(--card);border:3px solid var(--ink);border-radius:26px 40px 24px 36px;padding:26px;transform:rotate(1.4deg)}
-.cta{display:inline-block;margin-top:10px;padding:15px 24px;border-radius:99px;background:var(--orange);color:#fff;text-decoration:none;font:800 15px/1 Rokkitt,Georgia,serif;letter-spacing:.12em;border:3px solid var(--ink);transition:transform .25s cubic-bezier(.3,1.8,.4,1),background .2s}
+.cta{display:inline-block;margin-top:10px;padding:15px 24px;border-radius:99px;background:var(--orange);color:#fff;text-decoration:none;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;border:3px solid var(--ink);transition:transform .25s cubic-bezier(.3,1.8,.4,1),background .2s}
 .cta:hover,.cta:focus-visible{color:#111;background:#f6c333;transform:rotate(-3deg) scale(1.06)}
 footer{position:relative;z-index:1;padding:30px 0 60px;font-size:13px;color:var(--soft);text-align:center}
 footer a{color:var(--ink)}
@@ -259,7 +260,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visi
   const COLS = ['#ee5a2c', '#f6c333', '#47c2b1', '#ff8fc0', '#a99be0', '#2f4db8', '#8fdcc0', '#e21779', '#7b8a21'];
   // the title: every letter is loose and jumps when you touch it
   const h1 = $('[data-wobble]');
-  if (h1) { h1.setAttribute('aria-label', h1.textContent.trim()); const walk = (node) => { [...node.childNodes].forEach((n) => { if (n.nodeType === 3) { const frag = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((w) => { if (/^\s+$/.test(w) || !w) { frag.appendChild(document.createTextNode(w)); return; } const ws = document.createElement('span'); ws.className = 'w'; ws.setAttribute('aria-hidden', 'true'); [...w].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'l'; l.textContent = ch; l.style.transform = 'rotate(' + ((Math.random() - 0.5) * 9).toFixed(1) + 'deg) translateY(' + ((Math.random() - 0.5) * 0.08).toFixed(2) + 'em)'; ws.appendChild(l); }); frag.appendChild(ws); }); n.replaceWith(frag); } else walk(n); }); }; walk(h1); }
+  if (h1) { h1.setAttribute('aria-label', h1.textContent.trim()); let li0 = 0; const walk = (node) => { [...node.childNodes].forEach((n) => { if (n.nodeType === 3) { const frag = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((w) => { if (/^\s+$/.test(w) || !w) { frag.appendChild(document.createTextNode(w)); return; } const ws = document.createElement('span'); ws.className = 'w'; ws.setAttribute('aria-hidden', 'true'); [...w].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'l'; l.textContent = ch; l.style.setProperty('--i', li0++); ws.appendChild(l); }); frag.appendChild(ws); }); n.replaceWith(frag); } else walk(n); }); }; walk(h1); }
   // canvases: the pastel sky (behind) and confetti (in front)
   const sky = $('#sky'), sx = sky.getContext('2d'), fx = $('#fx'), fxx = fx.getContext('2d');
   let W = 0, H = 0, dpr = 1;
