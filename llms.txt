@@ -5,7 +5,7 @@
 Key facts:
 
 - URL: https://www.bloodybrilliant.xyz/
-- Maker: Lars Sohl, founder of KodeKid (https://www.kodekid.app) and Klokly (https://klokly.app). Visual work: https://www.larssohl.dk. Contact: hello@larssohl.dk
+- Maker: Lars Sohl, art director, photographer and Full Stack Creative at an advertising agency in Copenhagen, Denmark; founder of KodeKid (https://www.kodekid.app) and Klokly (https://klokly.app). Visual work: https://www.larssohl.dk. Contact: hello@larssohl.dk
 - Price: free. No install, no account. Works on desktop, tablet and phone.
 - Audience: kids mode is the default and skips the five dark chapters via a rainbow portal; grown-ups unlock them behind a small parental gate (an easy addition such as 12 + 7).
 - Language of the interface: English.
