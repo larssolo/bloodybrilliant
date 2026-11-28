@@ -1533,10 +1533,10 @@ class Component extends DCLogic {
       const o = sstep(0.42, 0.72, q);
       if (o > 0) drawBigEye(o, t, dt);
     }
-    // once the world has been reborn, scrolling back past the start rewinds into the end of the story again
+    // the story is endless both ways: scrolling back past the start rewinds into the end of the story
     function scrollBy(d) {
       const n = S.sT + d;
-      if (n < 0 && (S.loops || 0) > 0 && S.s < 0.06 && d > -1) {
+      if (n < 0 && S.s < 0.06 && d > -1) {
         sndRev('whoosh'); snd('chime');
         S.s = S.sT = Math.max(0, RMAX - 0.03 + n); S.flash = 0.8; S.reborn = true; S.P = lastP = storyOf(S.s); S.bq = bqOf(S.s);
         return;
