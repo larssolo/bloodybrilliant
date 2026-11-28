@@ -63,6 +63,12 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:12p
 header.top a{color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:9px 14px;display:inline-block;transition:transform .3s cubic-bezier(.3,1.8,.4,1)}
 header.top a:first-child{transform:rotate(-2deg)}header.top a:last-child{transform:rotate(2.5deg)}
 header.top a:hover{color:var(--ink);transform:rotate(0) scale(1.06);background:var(--yellow)}
+.snd{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:9px 14px;font-size:11px;font-weight:600;letter-spacing:.16em;transform:rotate(1deg);transition:transform .3s cubic-bezier(.3,1.8,.4,1),background .2s}
+.snd:hover{transform:rotate(0) scale(1.06);background:var(--yellow)}.snd[aria-pressed=true]{background:var(--mint)}.snd.rw{background:var(--pink)}
+.snd i{display:inline-flex;align-items:flex-end;gap:2px;height:11px}.snd b{display:block;width:2px;height:3px;background:currentColor;border-radius:1px}
+.snd[aria-pressed=true] b{animation:bar .9s ease-in-out infinite}.snd b:nth-child(2){animation-delay:-.25s}.snd b:nth-child(3){animation-delay:-.55s}.snd b:nth-child(4){animation-delay:-.4s}
+.snd.rw b{animation-direction:reverse;animation-duration:.35s}
+@keyframes bar{50%{height:11px}}
 /* hero: The Unreal North */
 .hero{position:relative;display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:center;padding:40px 0 120px}
 .kicker{display:inline-block;margin:0 0 14px;padding:4px 12px;font-size:12px;font-weight:600;letter-spacing:.18em;background:var(--ink);color:var(--paper);border-radius:6px;transform:rotate(-3deg)}
@@ -155,7 +161,7 @@ details p{margin:10px 0 0;color:var(--soft);animation:pop .4s cubic-bezier(.3,1.
 footer{position:relative;z-index:1;padding:30px 0 60px;font-size:13px;color:var(--soft);text-align:center}
 footer a{color:var(--ink)}
 a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
-@media (max-width:760px){.hero{grid-template-columns:1fr;gap:34px;padding:20px 0 110px}.photo{max-width:280px;justify-self:center}section{padding:30px 20px 26px;margin-bottom:56px}#story .whale{width:130px;top:-36px;right:10px}.troll{right:-18px;width:70px}}
+@media (max-width:760px){header.top{flex-wrap:wrap;justify-content:center}.hero{grid-template-columns:1fr;gap:34px;padding:20px 0 110px}.photo{max-width:280px;justify-self:center}section{padding:30px 20px 26px;margin-bottom:56px}#story .whale{width:130px;top:-36px;right:10px}.troll{right:-18px;width:70px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}section.away{opacity:1;transform:rotate(var(--r))}}
 </style>
 </head>
@@ -164,6 +170,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visi
 <div class="wrap">
 <header class="top">
 <a href="/">&larr; BLOODY BRILLIANT</a>
+<button type="button" class="snd" data-snd aria-pressed="false" aria-label="Music on or off"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>SOUND OFF</span></button>
 <a href="https://www.kodekid.app" target="_blank" rel="noopener">BY KODEKID.APP</a>
 </header>
 
@@ -268,7 +275,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visi
   size(); addEventListener('resize', size);
   const orbs = Array.from({ length: 13 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 10 + Math.random() * 34, c: COLS[i % COLS.length], vx: 0, vy: 0, ph: Math.random() * 6.28, d: 0.3 + Math.random() * 0.9 }));
   const bits = [];
-  const burst = (x, y, n) => { if (RM) n = Math.round(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 120 + Math.random() * 520; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, a: Math.random() * 6, va: (Math.random() - 0.5) * 16, s: 4 + Math.random() * 8, c: COLS[(Math.random() * COLS.length) | 0], k: (Math.random() * 3) | 0, life: 1 }); } };
+  const burst = (x, y, n) => { if (window.__bbBloop) window.__bbBloop(x); if (RM) n = Math.round(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 120 + Math.random() * 520; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, a: Math.random() * 6, va: (Math.random() - 0.5) * 16, s: 4 + Math.random() * 8, c: COLS[(Math.random() * COLS.length) | 0], k: (Math.random() * 3) | 0, life: 1 }); } };
   let last = performance.now(), sy0 = 0;
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000, scr = scrollY;
@@ -319,6 +326,45 @@ a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visi
   // sections tumble into place as you scroll
   if (!RM && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.remove('away'); io.unobserve(en.target); } }), { threshold: 0.12 }); $$('main section').forEach((s, i) => { s.style.setProperty('--r0', (i % 2 ? -5 : 5) + 'deg'); if (s.getBoundingClientRect().top > innerHeight) s.classList.add('away'); io.observe(s); }); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !RM) { last = performance.now(); } });
+  // ---------- sound: the melody of the first chapter, on a tape that rewinds when you scroll back ----------
+  const SB = $('[data-snd]'), AU = { ctx: null, on: false, buf: null, rev: null, src: null, g: null, dir: 1, pos: 0, t0: 0, rate: 1, hold: 0, lastY: scrollY, lastT: performance.now(), wanted: false };
+  let pref = null; try { pref = localStorage.getItem('bb-sound'); } catch (e) {}
+  const label = () => { SB.setAttribute('aria-pressed', AU.on ? 'true' : 'false'); $('span', SB).textContent = AU.on ? (AU.dir < 0 ? '◀◀ REWIND' : 'SOUND ON') : 'SOUND OFF'; SB.classList.toggle('rw', AU.on && AU.dir < 0); };
+  const where = () => { if (!AU.src) return AU.pos; const L = AU.buf.duration, p = AU.pos + (AU.ctx.currentTime - AU.t0) * AU.rate * AU.dir; return ((p % L) + L) % L; };
+  const play = (dir) => {
+    const c = AU.ctx, L = AU.buf.duration; AU.pos = where();
+    if (AU.src) { const old = AU.src, og = AU.sg; og.gain.setTargetAtTime(0, c.currentTime, 0.04); old.stop(c.currentTime + 0.2); }
+    const s0 = c.createBufferSource(), sg = c.createGain(); s0.buffer = dir > 0 ? AU.buf : AU.rev; s0.loop = true; s0.playbackRate.value = AU.rate; s0.connect(sg); sg.connect(AU.g); sg.gain.value = 0; sg.gain.setTargetAtTime(1, c.currentTime, 0.05);
+    s0.start(c.currentTime, dir > 0 ? AU.pos : L - AU.pos); AU.src = s0; AU.sg = sg; AU.dir = dir; AU.t0 = c.currentTime; label();
+  };
+  const reverseBuf = (b) => { const r = AU.ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let ch = 0; ch < b.numberOfChannels; ch++) { const a = b.getChannelData(ch), o = r.getChannelData(ch); for (let i = 0, n = a.length; i < n; i++) o[i] = a[n - 1 - i]; } return r; };
+  const start = () => {
+    if (!AU.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AU.ctx = new AC(); AU.g = AU.ctx.createGain(); AU.g.gain.value = 0; AU.g.connect(AU.ctx.destination);
+      fetch('assets/audio/ch1.mp3').then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => AU.ctx.decodeAudioData(ab, res, rej))).then((b) => { AU.buf = b; AU.rev = reverseBuf(b); if (AU.on) { play(1); } }).catch(() => {}); }
+    AU.ctx.resume(); AU.on = true; AU.g.gain.setTargetAtTime(0.55, AU.ctx.currentTime, 0.4); if (AU.buf && !AU.src) play(1); label(); try { localStorage.setItem('bb-sound', '1'); } catch (e) {}
+  };
+  const stop = () => { AU.on = false; if (AU.ctx) AU.g.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.2); label(); try { localStorage.setItem('bb-sound', '0'); } catch (e) {} };
+  SB.addEventListener('click', (e) => { e.stopPropagation(); AU.wanted = true; AU.on ? stop() : start(); });
+  // the story remembers your choice: if you had sound on there, the first tap here wakes the music
+  if (pref === '1') { const wake = () => { if (!AU.wanted) { AU.wanted = true; start(); } ['pointerup', 'keydown', 'touchend'].forEach((ev) => removeEventListener(ev, wake)); }; ['pointerup', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, wake, { passive: true })); }
+  // scroll back: the tape flips to a reversed copy from the mirrored spot, faster and higher the harder you scroll
+  const tape = () => {
+    requestAnimationFrame(tape);
+    const now = performance.now(), dt = Math.max(0.008, (now - AU.lastT) / 1000), v0 = (scrollY - AU.lastY) / dt / innerHeight; AU.lastY = scrollY; AU.lastT = now;
+    AU.v = (AU.v || 0) + (v0 - (AU.v || 0)) * Math.min(1, dt * 6); const v = AU.v; // smoothed, so a notchy wheel still reads as one movement
+    if (!AU.on || !AU.src) return;
+    if (AU.dir > 0) { AU.hold = v < -0.25 ? AU.hold + dt : 0; if (AU.hold > 0.06) { AU.hold = 0; play(-1); } }
+    else { AU.hold = v > -0.08 ? AU.hold + dt : 0; if (AU.hold > 0.18) { AU.hold = 0; AU.rate = 1; play(1); } }
+    const want = AU.dir < 0 ? Math.min(2.4, 0.9 + Math.abs(v) * 0.9) : Math.min(1.15, 1 + Math.max(0, v) * 0.08);
+    if (Math.abs(want - AU.rate) > 0.01) { AU.pos = where(); AU.t0 = AU.ctx.currentTime; AU.rate += (want - AU.rate) * Math.min(1, dt * 8); AU.src.playbackRate.setTargetAtTime(AU.rate, AU.ctx.currentTime, 0.03); }
+  };
+  requestAnimationFrame(tape);
+  document.addEventListener('visibilitychange', () => { if (!AU.ctx) return; if (document.hidden) AU.ctx.suspend(); else if (AU.on) AU.ctx.resume(); });
+  // little sounds for the toys: a soft pentatonic bloop for confetti
+  const bloop = (x) => { if (!AU.on || !AU.ctx || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null, f = 523 * Math.pow(2, [0, 2, 4, 7, 9, 12][(Math.random() * 6) | 0] / 12);
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.6, t0 + 0.3); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35); o.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, x / innerWidth * 2 - 1)); g.connect(p); p.connect(c.destination); } else g.connect(c.destination); o.start(t0); o.stop(t0 + 0.4); };
+  window.__bbBloop = bloop;
+
 })();
 </script>
 </body>
