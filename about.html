@@ -32,12 +32,12 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&amp;family=Inter:wght@400;500;600&amp;family=Rokkitt:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"AboutPage","@id":"https://www.bloodybrilliant.xyz/about#page","url":"https://www.bloodybrilliant.xyz/about","name":"About Bloody Brilliant and Lars Sohl","inLanguage":"en","isPartOf":{"@id":"https://www.bloodybrilliant.xyz/#website"},"about":{"@id":"https://www.bloodybrilliant.xyz/#work"},"mainEntity":{"@id":"https://www.bloodybrilliant.xyz/about#lars"},"primaryImageOfPage":"https://www.bloodybrilliant.xyz/assets/lars-sohl.webp","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Bloody Brilliant","item":"https://www.bloodybrilliant.xyz/"},{"@type":"ListItem","position":2,"name":"About","item":"https://www.bloodybrilliant.xyz/about"}]}},
 {"@type":"WebSite","@id":"https://www.bloodybrilliant.xyz/#website","url":"https://www.bloodybrilliant.xyz/","name":"Bloody Brilliant"},
-{"@type":"Person","@id":"https://www.bloodybrilliant.xyz/about#lars","name":"Lars Sohl","url":"https://www.bloodybrilliant.xyz/about","image":{"@type":"ImageObject","url":"https://www.bloodybrilliant.xyz/assets/lars-sohl.webp","width":734,"height":918,"caption":"Lars Sohl"},"jobTitle":"Founder, designer and developer","description":"Lars Sohl is the founder of KodeKid (kodekid.app) and Klokly (klokly.app). He designs, codes and ships web products on his own, from scroll-driven landing pages to products with accounts, payments and a backend.","email":"mailto:hello@larssohl.dk","worksFor":{"@id":"https://www.kodekid.app/#org"},"knowsAbout":["Creative coding","Interactive storytelling","Web design","Front-end development","React","Next.js","TypeScript","Supabase","Stripe","GSAP scroll animation","Three.js","WebGL","Canvas","Progressive web apps","WordPress"],"sameAs":["https://www.kodekid.app/about","https://www.larssohl.dk"]},
+{"@type":"Person","@id":"https://www.bloodybrilliant.xyz/about#lars","name":"Lars Sohl","url":"https://www.bloodybrilliant.xyz/about","image":{"@type":"ImageObject","url":"https://www.bloodybrilliant.xyz/assets/lars-sohl.webp","width":734,"height":918,"caption":"Lars Sohl"},"jobTitle":"Art Director, photographer and Full Stack Creative","description":"Lars Sohl is an art director and photographer who works as a Full Stack Creative at an advertising agency in Copenhagen, Denmark. He is also the founder of KodeKid (kodekid.app) and Klokly (klokly.app), where he designs, codes and ships web products on his own, from scroll-driven landing pages to products with accounts, payments and a backend.","homeLocation":{"@type":"Place","name":"Copenhagen, Denmark","address":{"@type":"PostalAddress","addressLocality":"Copenhagen","addressCountry":"DK"}},"email":"mailto:hello@larssohl.dk","worksFor":{"@id":"https://www.kodekid.app/#org"},"knowsAbout":["Art direction","Photography","Advertising","Creative coding","Interactive storytelling","Web design","Front-end development","React","Next.js","TypeScript","Supabase","Stripe","GSAP scroll animation","Three.js","WebGL","Canvas","Progressive web apps","WordPress"],"sameAs":["https://www.kodekid.app/about","https://www.larssohl.dk"]},
 {"@type":"Organization","@id":"https://www.kodekid.app/#org","name":"KodeKid","url":"https://www.kodekid.app","description":"A one-person studio that takes products from idea to something people pay for: built, shipped and running.","founder":{"@id":"https://www.bloodybrilliant.xyz/about#lars"}},
 {"@type":["CreativeWork","WebApplication"],"@id":"https://www.bloodybrilliant.xyz/#work","name":"Bloody Brilliant: The Unreal of North","url":"https://www.bloodybrilliant.xyz/","author":{"@id":"https://www.bloodybrilliant.xyz/about#lars"},"applicationCategory":"EntertainmentApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true},
 {"@type":"FAQPage","@id":"https://www.bloodybrilliant.xyz/about#faq","mainEntity":[
@@ -50,52 +50,116 @@
 ]}
 </script>
 <style>
-:root{--paper:#f4eedd;--card:#fffaf0;--ink:#1c2333;--soft:#4a5168;--orange:#ee5a2c;--blue:#2f4db8;--teal:#47c2b1;--line:rgba(28,35,51,.14)}
+/* About: a crooked, hand-made scrapbook from the kids' chapters (North, Singing Sky, Lantern Woods, Prism, Multiverse, Bloom) */
+:root{--paper:#f6efe0;--card:#fffaf0;--ink:#1c2333;--soft:#3f465c;--orange:#ee5a2c;--blue:#2f4db8;--pink:#ff8fc0;--lav:#cdb6ff;--mint:#8fdcc0;--teal:#47c2b1;--yellow:#f6c333;--night:#14185a;--woods:#0f2b2b;--line:rgba(28,35,51,.16)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif}
-a{color:var(--blue);text-underline-offset:3px}a:hover{color:var(--orange)}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip;background:#f6efe0}
+body{margin:0;color:var(--ink);font:400 17px/1.62 Inter,system-ui,sans-serif;background:linear-gradient(180deg,#f6efe0 0%,#f1e6ff 38%,#ffe3ef 70%,#fff3d6 100%) fixed;overflow-x:clip}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:2px}a:hover{color:var(--orange)}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 20px;overflow-x:clip}
+h1,h2,h3,summary,ol.ch b{font-family:Rokkitt,Georgia,serif;color:#111}
 header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;font-size:11px;font-weight:600;letter-spacing:.16em}
-header.top a{color:var(--ink);text-decoration:none}header.top a:hover{color:var(--orange)}
-.hero{display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:center;padding:40px 0 56px}
-.kicker{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--orange)}
-h1{margin:0 0 20px;font:600 clamp(42px,7vw,76px)/.95 Fraunces,Georgia,serif;letter-spacing:-.01em;font-variation-settings:"SOFT" 60,"WONK" 1}
-h1 span{color:var(--orange)}
-.lede{margin:0;font-size:19px;color:var(--soft);max-width:34em}
-.photo{margin:0;position:relative}
-.photo img{display:block;width:100%;height:auto;aspect-ratio:734/918;object-fit:cover;border-radius:22px;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--orange)}
-.photo figcaption{margin-top:14px;font-size:12px;letter-spacing:.12em;color:var(--soft)}
-section{padding:44px 0;border-top:1px solid var(--line)}
-h2{margin:0 0 16px;font:italic 600 clamp(28px,4vw,38px)/1.1 Fraunces,Georgia,serif;color:var(--blue)}
-h3{margin:28px 0 8px;font:600 20px/1.3 Fraunces,Georgia,serif}
-p{margin:0 0 14px;max-width:40em}
-ol.ch{margin:8px 0 0;padding:0;list-style:none;counter-reset:c;display:grid;gap:10px}
-ol.ch li{counter-increment:c;display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-ol.ch li::before{content:counter(c,upper-roman);grid-row:span 2;font:600 13px/1.9 Inter,system-ui,sans-serif;letter-spacing:.14em;color:var(--orange)}
-ol.ch b{font:600 18px/1.3 Fraunces,Georgia,serif}
-ol.ch span{color:var(--soft);font-size:15px}
-.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--ink);color:var(--paper);font:600 10px/1.8 Inter,system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle}
-ul.skills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
-ul.skills li{padding:6px 12px;border:1.5px solid var(--ink);border-radius:99px;font-size:13px;font-weight:500}
-details{border-bottom:1px solid var(--line);padding:14px 0}
-summary{cursor:pointer;font:600 19px/1.35 Fraunces,Georgia,serif;list-style:none}
+header.top a{color:var(--ink);text-decoration:none;background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:9px 14px;display:inline-block;transition:transform .3s cubic-bezier(.3,1.8,.4,1)}
+header.top a:first-child{transform:rotate(-2deg)}header.top a:last-child{transform:rotate(2.5deg)}
+header.top a:hover{color:var(--ink);transform:rotate(0) scale(1.06);background:var(--yellow)}
+/* hero: The Unreal North */
+.hero{position:relative;display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:center;padding:40px 0 120px}
+.kicker{display:inline-block;margin:0 0 14px;padding:4px 12px;font-size:12px;font-weight:600;letter-spacing:.18em;background:var(--ink);color:var(--paper);border-radius:6px;transform:rotate(-3deg)}
+h1{margin:0 0 22px;font-weight:800;font-size:clamp(46px,8vw,96px);line-height:.92;letter-spacing:-.01em}
+h1 .w{display:inline-block;white-space:nowrap}
+h1 .l{display:inline-block;transition:transform .35s cubic-bezier(.3,1.8,.4,1),color .2s}
+h1 .l:hover{transform:translateY(-.16em) rotate(-8deg) scale(1.12);color:var(--orange)}
+h1 .u .l{color:var(--orange)}
+.lede{margin:0;font-size:19px;color:var(--soft);max-width:34em;background:rgba(255,250,240,.75);padding:14px 18px;border-radius:18px 30px 16px 26px;border:2px dashed rgba(28,35,51,.25);transform:rotate(-.6deg)}
+.photo{margin:0;position:relative;transform:rotate(3deg);transition:transform .5s cubic-bezier(.3,1.6,.4,1);perspective:900px}
+.photo .frame{position:relative;border-radius:26px 40px 22px 34px;border:3px solid var(--ink);overflow:hidden;background:var(--lav);transform-style:preserve-3d;transition:transform .2s}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:734/918;object-fit:cover}
+.photo figcaption{margin-top:16px;font:700 13px/1.35 Rokkitt,Georgia,serif;letter-spacing:.08em;color:#111;text-transform:uppercase;background:var(--card);display:inline-block;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;transform:rotate(-4deg)}
+.photo .tape{position:absolute;top:-14px;left:50%;width:110px;height:30px;margin-left:-55px;background:rgba(246,195,51,.75);transform:rotate(-6deg);z-index:2;border-radius:3px}
+.troll{position:absolute;right:-34px;bottom:58px;width:86px;transform:translateX(30px) rotate(14deg);transition:transform .6s cubic-bezier(.3,1.7,.4,1);z-index:-1;cursor:pointer}
+.photo:hover .troll,.troll.peek{transform:translateX(-4px) rotate(4deg)}
+.mtn{position:absolute;left:-20px;right:-20px;bottom:0;height:120px;pointer-events:none}
+.mtn svg{width:100%;height:100%}
+/* the scrapbook sections */
+section{position:relative;margin:0 0 70px;padding:38px 38px 32px;border:3px solid var(--ink);border-radius:34px 60px 30px 52px/48px 30px 58px 36px;background:var(--card);transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .6s}
+section.away{opacity:0;transform:translateY(60px) rotate(var(--r0,4deg)) scale(.96)}
+section:nth-of-type(odd){--r:-1.1deg}section:nth-of-type(even){--r:1.2deg}
+section{transform:rotate(var(--r))}
+h2{display:inline-block;margin:0 0 18px;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1;transform:rotate(-2deg) skewX(-6deg);position:relative}
+h2::after{content:"";position:absolute;left:-6px;right:-10px;bottom:-2px;height:.32em;z-index:-1;background:url(assets/bloom-carnival.svg) 0 0/120px;opacity:.55;border-radius:6px;transform:rotate(1deg)}
+h3{margin:30px 0 10px;font-weight:700;font-size:26px;line-height:1.2}
+p{margin:0 0 14px;max-width:42em}
+/* II · The Singing Sky */
+#story{background:radial-gradient(circle at 80% 10%,#2f2a8a 0,#14185a 45%,#0b0e3a 100%);color:#f4eedd}
+#story::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(1.4px 1.4px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 55% 35%,#ffd6ec 50%,transparent 51%),radial-gradient(1px 1px at 75% 80%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 90% 50%,#c8f0ff 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff 50%,transparent 51%);background-size:220px 180px;opacity:.85;pointer-events:none;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.4}}
+#story h2,#story h3{color:#fff}#story h2::after{background-image:url(assets/bloom-pods.svg);background-size:80px;opacity:.7}
+#story a:not(.cta){color:#ffd6ec}
+#story .whale{position:absolute;right:28px;top:-46px;width:190px;animation:swim 7s ease-in-out infinite}
+@keyframes swim{50%{transform:translate(-14px,10px) rotate(-3deg)}}
+ol.ch{margin:12px 0 0;padding:0;list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+ol.ch li{position:relative;counter-increment:c;padding:16px 16px 14px 56px;background:var(--c,#fffaf0);color:var(--ink);border:2.5px solid var(--ink);border-radius:20px 28px 18px 24px;transform:rotate(var(--t,0deg));transition:transform .45s cubic-bezier(.3,1.7,.4,1)}
+ol.ch li:hover{transform:rotate(0) translateY(-6px) scale(1.03);z-index:2}
+ol.ch li::before{content:counter(c,upper-roman);position:absolute;left:12px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--c,#fffaf0);font:800 13px/34px Rokkitt,Georgia,serif;text-align:center}
+ol.ch b{display:block;font-weight:800;font-size:21px;line-height:1.15;margin-bottom:4px}
+ol.ch span{display:block;color:#2a3045;font-size:14.5px;line-height:1.5}
+ol.ch li:nth-child(1){--c:#ffe1c2;--t:-1.5deg}ol.ch li:nth-child(2){--c:#d8dcff;--t:1.2deg}ol.ch li:nth-child(3){--c:#bfeadb;--t:-.8deg}
+ol.ch li:nth-child(4),ol.ch li:nth-child(5),ol.ch li:nth-child(6),ol.ch li:nth-child(7),ol.ch li:nth-child(8){--c:#2a2433;color:#f4eedd}
+ol.ch li:nth-child(4) span,ol.ch li:nth-child(5) span,ol.ch li:nth-child(6) span,ol.ch li:nth-child(7) span,ol.ch li:nth-child(8) span{color:#d9d2c6}
+ol.ch li:nth-child(4) b,ol.ch li:nth-child(5) b,ol.ch li:nth-child(6) b,ol.ch li:nth-child(7) b,ol.ch li:nth-child(8) b{color:#fff}
+ol.ch li:nth-child(4)::before,ol.ch li:nth-child(5)::before,ol.ch li:nth-child(6)::before,ol.ch li:nth-child(7)::before,ol.ch li:nth-child(8)::before{background:#f4eedd;color:#2a2433}
+ol.ch li:nth-child(4){--t:1deg}ol.ch li:nth-child(5){--t:-1.4deg}ol.ch li:nth-child(6){--t:.9deg}ol.ch li:nth-child(7){--t:-1deg}ol.ch li:nth-child(8){--t:1.3deg}
+ol.ch li:nth-child(9){--c:#ffd6ec;--t:-1.2deg}ol.ch li:nth-child(10){--c:#fff0a8;--t:1.5deg}ol.ch li:nth-child(11){--c:#fee3dc;--t:-.7deg}
+ol.ch li:nth-child(9)::after{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:linear-gradient(90deg,#ff3b5c,#ff8a2a,#ffd21f,#5fd35a,#2ec7c9,#3a7bff,#8f5bff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+ol.ch li:nth-child(11){background:linear-gradient(rgba(254,227,220,.9),rgba(254,227,220,.9)),url(assets/bloom-tiles.svg) 0 0/90px}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#ee5a2c;color:#fff;font:600 10px/1.8 Inter,system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle;font-style:normal}
+/* III · Lantern Woods */
+#lars{background:linear-gradient(180deg,#123433 0%,#0f2b2b 60%,#0b2020 100%);color:#e9f1ea;padding-top:70px;overflow:visible}
+#lars h2{color:#fff}#lars h2::after{background-image:url(assets/bloom-tiles.svg);background-size:70px;opacity:.6}
+#lars a{color:#ffd27a}#lars a:hover{color:#fff}
+.lanterns{position:absolute;left:24px;right:24px;top:-3px;height:80px;display:flex;justify-content:space-around;pointer-events:none}
+.lantern{width:26px;transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite;pointer-events:auto;cursor:pointer}
+.lantern:nth-child(2n){animation-duration:4.1s;animation-delay:-1s}.lantern:nth-child(3n){animation-duration:2.9s;animation-delay:-2s}
+.lantern .glow{transition:opacity .3s}.lantern.out .glow{opacity:.12}
+@keyframes swing{50%{transform:rotate(9deg)}0%,100%{transform:rotate(-9deg)}}
+.lars{display:grid;grid-template-columns:1fr;gap:6px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.roles li{font:800 18px/1 Rokkitt,Georgia,serif;padding:8px 14px;border-radius:12px;background:#f6c333;color:#111;transform:rotate(var(--t,-2deg))}
+.roles li:nth-child(2){--t:2deg;background:#ff8fc0}.roles li:nth-child(3){--t:-1deg;background:#8fdcc0}.roles li:nth-child(4){--t:3deg;background:#cdb6ff}
+ul.skills{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0;padding:0;list-style:none}
+ul.skills li{padding:7px 13px;border:2px solid #e9f1ea;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;transition:transform .4s cubic-bezier(.3,1.8,.4,1),background .2s,color .2s}
+ul.skills li:hover{transform:translateY(-4px) rotate(-4deg);background:#e9f1ea;color:#0f2b2b}
+ul.skills li.spin{animation:spin .7s cubic-bezier(.3,1.5,.4,1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shrooms{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:46px;pointer-events:none;overflow:hidden;border-radius:0 0 30px 52px}
+/* IX · Prism */
+#how{background:linear-gradient(180deg,#e8f6ff,#ffe8f4);border-width:3px}
+#how::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:14px;border-radius:34px 60px 0 0;background:linear-gradient(90deg,#ff3b5c,#ff8a2a,#ffd21f,#5fd35a,#2ec7c9,#3a7bff,#8f5bff,#ff5fd2);opacity:.9}
+/* X · Multiverse */
+#faq{background:linear-gradient(rgba(255,250,240,.93),rgba(255,250,240,.93)),url(assets/bloom-pods.svg) 0 0/220px}
+details{border-bottom:2px dashed rgba(28,35,51,.2);padding:14px 0;transition:transform .3s}
+details:hover{transform:translateX(6px) rotate(-.4deg)}
+summary{cursor:pointer;font-weight:700;font-size:23px;line-height:1.3;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";float:right;color:var(--orange);font-family:Inter,system-ui,sans-serif}
-details[open] summary::after{content:"\2013"}
-details p{margin:10px 0 0;color:var(--soft)}
-.cta{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:99px;background:var(--orange);color:#fff;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.16em;transition:transform .2s cubic-bezier(.3,1.8,.4,1)}
-.cta:hover,.cta:focus-visible{color:#fff;transform:translateY(-2px) rotate(-1.5deg)}
-.da{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:8px}
-.da h2{font-size:26px}
-footer{padding:36px 0 48px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+summary::after{content:"+";float:right;display:inline-block;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--card);text-align:center;font:600 20px/32px Inter,system-ui,sans-serif;transition:transform .4s cubic-bezier(.3,1.8,.4,1)}
+details[open] summary::after{transform:rotate(225deg);background:var(--orange)}
+details p{margin:10px 0 0;color:var(--soft);animation:pop .4s cubic-bezier(.3,1.6,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+/* XI · The Bloom */
+#dansk{background:url(assets/bloom-carnival.svg) 0 0/260px;padding:26px}
+#dansk .da{background:var(--card);border:3px solid var(--ink);border-radius:26px 40px 24px 36px;padding:26px;transform:rotate(1.4deg)}
+.cta{display:inline-block;margin-top:10px;padding:15px 24px;border-radius:99px;background:var(--orange);color:#fff;text-decoration:none;font:800 15px/1 Rokkitt,Georgia,serif;letter-spacing:.12em;border:3px solid var(--ink);transition:transform .25s cubic-bezier(.3,1.8,.4,1),background .2s}
+.cta:hover,.cta:focus-visible{color:#111;background:#f6c333;transform:rotate(-3deg) scale(1.06)}
+footer{position:relative;z-index:1;padding:30px 0 60px;font-size:13px;color:var(--soft);text-align:center}
 footer a{color:var(--ink)}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-@media (max-width:720px){.hero{grid-template-columns:1fr;gap:28px;padding:20px 0 40px}.photo{max-width:300px}}
-@media (prefers-reduced-motion:reduce){.cta{transition:none}}
+a:focus-visible,summary:focus-visible,button:focus-visible,.skills li:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+@media (max-width:760px){.hero{grid-template-columns:1fr;gap:34px;padding:20px 0 110px}.photo{max-width:280px;justify-self:center}section{padding:30px 20px 26px;margin-bottom:56px}#story .whale{width:130px;top:-36px;right:10px}.troll{right:-18px;width:70px}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}section.away{opacity:1;transform:rotate(var(--r))}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
 <header class="top">
 <a href="/">&larr; BLOODY BRILLIANT</a>
@@ -106,19 +170,23 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offs
 <div class="hero">
 <div>
 <p class="kicker">ABOUT</p>
-<h1>A little bit Nordic. <span>A lot unreal.</span></h1>
-<p class="lede">Bloody Brilliant is a free, endless interactive story that you scroll through in the browser. It was designed and coded by Lars Sohl, the one person behind the studio KodeKid.</p>
+<h1 data-wobble>A little bit Nordic. <span class="u">A lot unreal.</span></h1>
+<p class="lede">Bloody Brilliant is a free, endless interactive story that you scroll through in the browser. It was designed and coded by Lars Sohl, art director, photographer and Full Stack Creative in Copenhagen, and the one person behind the studio KodeKid.</p>
 </div>
-<figure class="photo">
-<img src="assets/lars-sohl.webp" width="734" height="918" alt="Portrait of Lars Sohl, maker of Bloody Brilliant and founder of KodeKid">
-<figcaption>LARS SOHL · FOUNDER OF KODEKID</figcaption>
+<figure class="photo" data-tilt>
+<i class="tape" aria-hidden="true"></i>
+<svg class="troll" data-troll viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 58)"><path d="M-8 -36 Q-16 -54 -10 -60 M0 -38 Q2 -58 8 -62 M8 -36 Q18 -52 14 -58" stroke="#ee5a2c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-40" cy="-6" rx="9" ry="12" fill="#5f7a3c"/><ellipse cx="40" cy="-6" rx="9" ry="12" fill="#5f7a3c"/><circle r="38" fill="#7f9c55"/><ellipse cy="8" rx="27" ry="21" fill="#b4cc83"/><ellipse cx="-12" cy="-8" rx="7" ry="8" fill="#fffaf0"/><ellipse cx="12" cy="-8" rx="7" ry="8" fill="#fffaf0"/><circle class="pu" cx="-10" cy="-7" r="3.4" fill="#1c2333"/><circle class="pu" cx="14" cy="-7" r="3.4" fill="#1c2333"/><ellipse cy="4" rx="10" ry="8.5" fill="#f6a47a"/><path d="M-9 16 Q0 24 9 16" stroke="#1c2333" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg>
+<div class="frame"><img src="assets/lars-sohl.webp" width="734" height="918" alt="Portrait of Lars Sohl, art director, photographer and maker of Bloody Brilliant"></div>
+<figcaption>Lars Sohl · Art Director, photographer &amp; Full Stack Creative</figcaption>
 </figure>
+<div class="mtn" aria-hidden="true"><svg viewBox="0 0 1000 120" preserveAspectRatio="none"><g data-mtns><path d="M0 120 L120 30 L240 120Z" fill="#a99be0"/><path d="M170 120 L330 10 L490 120Z" fill="#47c2b1"/><path d="M420 120 L560 40 L700 120Z" fill="#ee5a2c"/><path d="M620 120 L790 18 L960 120Z" fill="#f6c333"/><path d="M880 120 L960 60 L1040 120Z" fill="#f2a6b8"/></g><g data-eyes fill="#1c2333"></g></svg></div>
 </div>
 
 <section id="story">
+<svg class="whale" viewBox="0 0 200 90" aria-hidden="true"><g fill="none" stroke="#c8f0ff" stroke-width="1.4" stroke-linejoin="round"><path d="M10 50 L40 30 L90 26 L140 34 L170 50 L190 30 L188 66 L168 58 L130 70 L70 72 L30 64Z"/><path d="M40 30 L70 72 M90 26 L130 70 M140 34 L168 58"/></g><g fill="#fff"><circle cx="10" cy="50" r="2.4"/><circle cx="40" cy="30" r="2"/><circle cx="90" cy="26" r="2.6"/><circle cx="140" cy="34" r="2"/><circle cx="170" cy="50" r="2.2"/><circle cx="190" cy="30" r="2"/><circle cx="188" cy="66" r="2"/><circle cx="130" cy="70" r="2.2"/><circle cx="70" cy="72" r="2"/><circle cx="30" cy="64" r="2"/><circle cx="34" cy="44" r="3.2" fill="#ffd6ec"/></g></svg>
 <h2>What is Bloody Brilliant?</h2>
-<p><strong>Bloody Brilliant: The Unreal of North</strong> is a scroll-driven interactive story in eleven chapters. Scrolling drives the story forward (and rewinds it, sound included), and almost everything on screen reacts to a click, a tap or the cursor. It starts as a pastel fairy tale in the north. In grown-up mode it turns dark through a raven of ink, the Norse gods and Ragnarök, then continues sideways into a world of rainbow horses and ends in a multiverse of nonsense. Scroll past the end and the world is reborn with a new seed. The story never ends.</p>
-<a class="cta" href="/">&#10022; ENTER THE STORY</a>
+<p><strong>Bloody Brilliant: The Unreal of North</strong> is a scroll-driven interactive story in eleven chapters. Scrolling drives the story forward (and rewinds it, sound included), and almost everything on screen reacts to a click, a tap or the cursor. It starts as a pastel fairy tale in the north. In grown-up mode it turns dark through a raven of ink, the Norse gods and Ragnarök, then continues sideways into a world of rainbow horses, through a multiverse of nonsense and into The Bloom. Scroll past the end and the world is reborn with a new seed. The story never ends.</p>
+<a class="cta" href="/" data-magnet>&#10022; ENTER THE STORY</a>
 
 <h3>The eleven chapters</h3>
 <ol class="ch">
@@ -143,13 +211,16 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offs
 </section>
 
 <section id="lars">
+<div class="lanterns" aria-hidden="true"><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg><svg class="lantern" viewBox="0 0 26 80" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="40" stroke="#c9b48a" stroke-width="1"/><circle class="glow" cx="13" cy="56" r="16" fill="#ffb85c" opacity=".35"/><rect x="7" y="40" width="12" height="4" fill="#3a2a18"/><ellipse cx="13" cy="56" rx="9" ry="12" fill="#ee5a2c"/><ellipse class="glow" cx="13" cy="56" rx="4" ry="6" fill="#fff3c8"/><rect x="7" y="67" width="12" height="4" fill="#3a2a18"/></svg></div>
 <h2>About Lars Sohl</h2>
-<p>Lars Sohl is the founder of <a href="https://www.kodekid.app">KodeKid</a> and <a href="https://klokly.app">Klokly</a>. KodeKid is a one-person studio: the same person designs the thing, writes the front-end, builds the backend and pushes it live, so nothing gets lost between design and engineering.</p>
+<ul class="roles" aria-label="Roles"><li>Art Director</li><li>Photographer</li><li>Full Stack Creative</li><li>Founder of KodeKid</li></ul>
+<p>Lars Sohl is an art director and photographer who works as a Full Stack Creative at an advertising agency in Copenhagen, Denmark. Alongside the agency work he founded <a href="https://www.kodekid.app">KodeKid</a> and <a href="https://klokly.app">Klokly</a>. KodeKid is a one-person studio: the same person designs the thing, writes the front-end, builds the backend and pushes it live, so nothing gets lost between design and engineering.</p>
 <p>The work suits products small enough for one person to hold in their head and ambitious enough that they have to ship: landing pages carried by scroll-driven motion, and products with accounts, payments and a self-service backend behind them. Bloody Brilliant is the playful side of the same craft, an experiment in how far scroll-driven storytelling can go in a single web page.</p>
-<p>More of his visual work is at <a href="https://www.larssohl.dk">larssohl.dk</a>, and the case studies are at <a href="https://www.kodekid.app/about">kodekid.app</a>. Say hello at <a href="mailto:hello@larssohl.dk">hello@larssohl.dk</a>.</p>
+<p>More of his visual work and photography is at <a href="https://www.larssohl.dk">larssohl.dk</a>, and the case studies are at <a href="https://www.kodekid.app/about">kodekid.app</a>. Say hello at <a href="mailto:hello@larssohl.dk">hello@larssohl.dk</a>.</p>
 <ul class="skills" aria-label="Tools and skills">
-<li>Creative coding</li><li>Canvas &amp; WebGL</li><li>Web Audio</li><li>GSAP scroll animation</li><li>Three.js</li><li>React / Next.js</li><li>TypeScript</li><li>Supabase</li><li>Stripe</li><li>PWA</li><li>WordPress</li><li>Blender</li>
+<li tabindex="0">Art direction</li><li tabindex="0">Photography</li><li tabindex="0">Creative coding</li><li tabindex="0">Canvas &amp; WebGL</li><li tabindex="0">Web Audio</li><li tabindex="0">GSAP scroll animation</li><li tabindex="0">Three.js</li><li tabindex="0">React / Next.js</li><li tabindex="0">TypeScript</li><li tabindex="0">Supabase</li><li tabindex="0">Stripe</li><li tabindex="0">PWA</li><li tabindex="0">WordPress</li><li tabindex="0">Blender</li>
 </ul>
+<svg class="shrooms" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true"><g><rect x="80" y="20" width="10" height="26" fill="#d9d2c6"/><path d="M55 24 Q85 -6 115 24Z" fill="#f2a6b8"/><rect x="300" y="14" width="12" height="32" fill="#d9d2c6"/><path d="M268 18 Q306 -18 344 18Z" fill="#47c2b1"/><rect x="560" y="22" width="9" height="24" fill="#d9d2c6"/><path d="M538 26 Q564 0 590 26Z" fill="#a99be0"/><rect x="820" y="16" width="12" height="30" fill="#d9d2c6"/><path d="M788 20 Q826 -14 864 20Z" fill="#f6c333"/></g></svg>
 </section>
 
 <section id="how">
@@ -169,15 +240,85 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offs
 <section id="dansk" lang="da">
 <div class="da">
 <h2>På dansk</h2>
-<p><strong>Bloody Brilliant</strong> er en gratis, endeløs og interaktiv fortælling i elleve kapitler, som du scroller dig igennem i browseren. Den starter som et pastel-eventyr i nord med trolde, nordlys og en søslange, kan blive mørk med en ravn af blæk, nordiske guder og Ragnarök (voksentilstand), fortsætter sidelæns ind i en verden af regnbueheste og ender i et multivers af nonsens. Børnetilstand er standard og springer de mørke kapitler over.</p>
-<p>Fortællingen er designet og kodet af <strong>Lars Sohl</strong>, der står bag enmandsstudiet <a href="https://www.kodekid.app">KodeKid</a> og <a href="https://klokly.app">Klokly</a>. Skriv til <a href="mailto:hello@larssohl.dk">hello@larssohl.dk</a>.</p>
+<p><strong>Bloody Brilliant</strong> er en gratis, endeløs og interaktiv fortælling i elleve kapitler, som du scroller dig igennem i browseren. Den starter som et pastel-eventyr i nord med trolde, nordlys og en søslange, kan blive mørk med en ravn af blæk, nordiske guder og Ragnarök (voksentilstand), fortsætter sidelæns ind i en verden af regnbueheste og går gennem et multivers af nonsens og ender i The Bloom, en fest af farver. Børnetilstand er standard og springer de mørke kapitler over.</p>
+<p>Fortællingen er designet og kodet af <strong>Lars Sohl</strong>, art director, fotograf og Full Stack Creative på et reklamebureau i København. Han står også bag enmandsstudiet <a href="https://www.kodekid.app">KodeKid</a> og <a href="https://klokly.app">Klokly</a>. Skriv til <a href="mailto:hello@larssohl.dk">hello@larssohl.dk</a>.</p>
 </div>
 </section>
 </main>
-
+</div>
 <footer>
 <p>&copy; Lars Sohl &middot; <a href="https://www.kodekid.app">kodekid.app</a> &middot; <a href="https://www.larssohl.dk">larssohl.dk</a> &middot; <a href="/">Back to the story</a></p>
 </footer>
-</div>
+
+<canvas id="fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none"></canvas>
+<script>
+(() => {
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const P = { x: -999, y: -999, vx: 0, t: 0 }, TL = { x: 0, y: 0 };
+  const COLS = ['#ee5a2c', '#f6c333', '#47c2b1', '#ff8fc0', '#a99be0', '#2f4db8', '#8fdcc0', '#e21779', '#7b8a21'];
+  // the title: every letter is loose and jumps when you touch it
+  const h1 = $('[data-wobble]');
+  if (h1) { h1.setAttribute('aria-label', h1.textContent.trim()); const walk = (node) => { [...node.childNodes].forEach((n) => { if (n.nodeType === 3) { const frag = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((w) => { if (/^\s+$/.test(w) || !w) { frag.appendChild(document.createTextNode(w)); return; } const ws = document.createElement('span'); ws.className = 'w'; ws.setAttribute('aria-hidden', 'true'); [...w].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'l'; l.textContent = ch; l.style.transform = 'rotate(' + ((Math.random() - 0.5) * 9).toFixed(1) + 'deg) translateY(' + ((Math.random() - 0.5) * 0.08).toFixed(2) + 'em)'; ws.appendChild(l); }); frag.appendChild(ws); }); n.replaceWith(frag); } else walk(n); }); }; walk(h1); }
+  // canvases: the pastel sky (behind) and confetti (in front)
+  const sky = $('#sky'), sx = sky.getContext('2d'), fx = $('#fx'), fxx = fx.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; for (const c of [sky, fx]) { c.width = W * dpr; c.height = H * dpr; } };
+  size(); addEventListener('resize', size);
+  const orbs = Array.from({ length: 13 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 10 + Math.random() * 34, c: COLS[i % COLS.length], vx: 0, vy: 0, ph: Math.random() * 6.28, d: 0.3 + Math.random() * 0.9 }));
+  const bits = [];
+  const burst = (x, y, n) => { if (RM) n = Math.round(n / 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 120 + Math.random() * 520; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, a: Math.random() * 6, va: (Math.random() - 0.5) * 16, s: 4 + Math.random() * 8, c: COLS[(Math.random() * COLS.length) | 0], k: (Math.random() * 3) | 0, life: 1 }); } };
+  let last = performance.now(), sy0 = 0;
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000, scr = scrollY;
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+    // aurora that bends towards the cursor
+    for (let k = 0; k < 2; k++) { sx.beginPath(); for (let i = 0; i <= 24; i++) { const x = i / 24 * W, bend = P.x > -999 ? Math.exp(-Math.pow((x - P.x) / 260, 2)) * (P.y - H * 0.2) * 0.12 : 0, y = H * (0.12 + k * 0.08) + Math.sin(i * 0.5 + t * 0.6 + k) * 26 + bend - scr * 0.05; i ? sx.lineTo(x, y) : sx.moveTo(x, y); } sx.lineTo(W, 0); sx.lineTo(0, 0); sx.closePath(); const g = sx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, k ? 'rgba(143,220,192,.22)' : 'rgba(205,182,255,.25)'); g.addColorStop(1, k ? 'rgba(255,143,192,.18)' : 'rgba(71,194,177,.2)'); sx.fillStyle = g; sx.fill(); }
+    // floating marbles that dodge the cursor and lean with the phone
+    for (const o of orbs) {
+      const X = o.x * W, Y = ((o.y * H * 1.6 - scr * o.d * 0.35) % (H * 1.6) + H * 1.6) % (H * 1.6) - H * 0.3;
+      const dx = X - P.x, dy = Y - P.y, dd = Math.hypot(dx, dy); if (dd < 150 && dd > 0) { o.vx += dx / dd * 260 * dt; o.vy += dy / dd * 260 * dt; }
+      o.vx += TL.x * 40 * dt; o.vx *= Math.pow(0.4, dt); o.vy *= Math.pow(0.4, dt); if (!RM) { o.x += (o.vx * dt + Math.sin(t * 0.3 + o.ph) * 0.004 * dt * 60) / W; o.y += (o.vy * dt) / H; } o.x = ((o.x % 1.1) + 1.1) % 1.1;
+      const r = o.r * (1 + 0.05 * Math.sin(t * 2 + o.ph)), g = sx.createRadialGradient(X - r * 0.35, Y - r * 0.4, r * 0.1, X, Y, r); g.addColorStop(0, '#fffaf0'); g.addColorStop(0.35, o.c); g.addColorStop(1, o.c); sx.globalAlpha = 0.55; sx.fillStyle = g; sx.beginPath(); sx.arc(X, Y, r, 0, 6.283); sx.fill(); sx.globalAlpha = 1; o.X = X; o.Y = Y;
+    }
+    // confetti and the sparkle trail
+    fxx.setTransform(dpr, 0, 0, dpr, 0, 0); fxx.clearRect(0, 0, W, H);
+    for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.vy += (b.k === 3 ? -40 : 620) * dt; b.vx *= Math.pow(0.5, dt); b.x += b.vx * dt; b.y += b.vy * dt + (scr - sy0) * -1; b.a += b.va * dt; b.life -= dt * (b.k === 3 ? 1.6 : 0.5); if (b.life <= 0 || b.y > H + 40) { bits.splice(i, 1); continue; }
+      fxx.save(); fxx.translate(b.x, b.y); fxx.rotate(b.a); fxx.globalAlpha = Math.min(1, b.life * 2); fxx.fillStyle = b.c;
+      if (b.k === 0) fxx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); else if (b.k === 1) { fxx.beginPath(); fxx.arc(0, 0, b.s / 2, 0, 6.283); fxx.fill(); } else if (b.k === 2) { fxx.beginPath(); fxx.moveTo(-b.s / 2, -b.s / 2); fxx.lineTo(b.s / 2, -b.s / 2); fxx.lineTo(-b.s / 2, b.s / 2); fxx.fill(); } else { fxx.beginPath(); for (let k = 0; k < 4; k++) { const a = k * 1.571; fxx.lineTo(Math.cos(a) * b.s, Math.sin(a) * b.s); fxx.lineTo(Math.cos(a + 0.785) * b.s * 0.3, Math.sin(a + 0.785) * b.s * 0.3); } fxx.fill(); }
+      fxx.restore(); }
+    sy0 = scr;
+    // eyes in the mountains and the troll's pupils follow you
+    eyes.forEach((e) => { const r = e.g.getBoundingClientRect(); const ex = r.left + r.width / 2, ey = r.top + r.height / 2, a = Math.atan2(P.y - ey, P.x - ex), k = P.x > -999 ? 1 : 0; e.p.setAttribute('transform', 'translate(' + (Math.cos(a) * 2.2 * k).toFixed(2) + ' ' + (Math.sin(a) * 1.6 * k).toFixed(2) + ')'); if (Math.random() < dt * 0.3) { e.g.style.transform = 'scaleY(.1)'; setTimeout(() => (e.g.style.transform = ''), 140); } });
+    if (!RM) requestAnimationFrame(frame);
+  };
+  // mountains get faces
+  const eyes = [], eg = $('[data-eyes]');
+  if (eg) [[120, 62], [330, 50], [560, 78], [790, 58]].forEach(([x, y]) => [-14, 14].forEach((o) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.style.transformOrigin = (x + o) + 'px ' + y + 'px'; g.style.transformBox = 'view-box'; g.style.transition = 'transform .1s'; g.innerHTML = '<ellipse cx="' + (x + o) + '" cy="' + y + '" rx="7" ry="8" fill="#fffaf0"/><g><circle cx="' + (x + o) + '" cy="' + y + '" r="3.4" fill="#1c2333"/></g>'; eg.appendChild(g); eyes.push({ g, p: g.lastChild }); }));
+  requestAnimationFrame(frame);
+  addEventListener('pointermove', (e) => { const now = performance.now(), dtm = Math.max(8, now - P.t); P.vx = Math.hypot(e.clientX - P.x, e.clientY - P.y) / dtm; P.x = e.clientX; P.y = e.clientY; P.t = now; if (!RM && e.pointerType === 'mouse' && P.vx > 0.6 && Math.random() < 0.5) bits.push({ x: P.x, y: P.y, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60, a: 0, va: 2, s: 4 + Math.random() * 4, c: COLS[(Math.random() * COLS.length) | 0], k: 3, life: 0.8 }); }, { passive: true });
+  addEventListener('pointerleave', () => { P.x = P.y = -999; });
+  // a click anywhere that is not a link: confetti, and a marble pops if you hit one
+  addEventListener('click', (e) => { if (e.target.closest('a,summary,button,input')) return; for (const o of orbs) if (o.X != null && Math.hypot(e.clientX - o.X, e.clientY - o.Y) < o.r) { o.r = 8 + Math.random() * 30; o.y = Math.random(); burst(o.X, o.Y, 60); return; } burst(e.clientX, e.clientY, 26); });
+  // tilt (where the browser allows it without asking): the marbles lean
+  addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; TL.x = Math.max(-1, Math.min(1, e.gamma / 35)); TL.y = Math.max(-1, Math.min(1, (e.beta - 40) / 35)); });
+  // the photo tilts with the pointer; the troll peeks out and follows you with its eyes
+  const ph = $('[data-tilt]'), fr = ph && $('.frame', ph);
+  if (ph && !RM) { ph.addEventListener('pointermove', (e) => { const r = ph.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; fr.style.transform = 'rotateY(' + (x * 14).toFixed(1) + 'deg) rotateX(' + (-y * 14).toFixed(1) + 'deg)'; }); ph.addEventListener('pointerleave', () => { fr.style.transform = ''; }); }
+  const tr = $('[data-troll]');
+  if (tr) { setInterval(() => { tr.classList.add('peek'); setTimeout(() => tr.classList.remove('peek'), 1800); }, 7000); tr.addEventListener('click', (e) => { e.stopPropagation(); const r = tr.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 90); tr.animate([{ transform: 'translate(-4px,0) rotate(4deg)' }, { transform: 'translate(-4px,-40px) rotate(-10deg)' }, { transform: 'translate(-4px,0) rotate(4deg)' }], { duration: 600, easing: 'cubic-bezier(.3,1.6,.4,1)' }); });
+    addEventListener('pointermove', (e) => { const r = tr.getBoundingClientRect(), a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); $$('.pu', tr).forEach((c) => c.setAttribute('transform', 'translate(' + (Math.cos(a) * 2.5).toFixed(1) + ' ' + (Math.sin(a) * 2.5).toFixed(1) + ')')); }, { passive: true }); }
+  // lanterns: click to blow them out and light them again
+  $$('.lantern').forEach((l) => l.addEventListener('click', (e) => { e.stopPropagation(); l.classList.toggle('out'); const r = l.getBoundingClientRect(); if (!l.classList.contains('out')) burst(r.left + r.width / 2, r.top + r.height * 0.7, 20); }));
+  // skills spin and throw confetti (mouse, touch or keyboard)
+  $$('ul.skills li').forEach((li) => { const go = () => { li.classList.remove('spin'); void li.offsetWidth; li.classList.add('spin'); const r = li.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 18); }; li.addEventListener('click', (e) => { e.stopPropagation(); go(); }); li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  // the big button is magnetic
+  const mg = $('[data-magnet]');
+  if (mg && !RM) { addEventListener('pointermove', (e) => { const r = mg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy); mg.style.translate = d < 140 ? (dx * 0.25).toFixed(1) + 'px ' + (dy * 0.25).toFixed(1) + 'px' : '0 0'; }, { passive: true }); }
+  // sections tumble into place as you scroll
+  if (!RM && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.remove('away'); io.unobserve(en.target); } }), { threshold: 0.12 }); $$('main section').forEach((s, i) => { s.style.setProperty('--r0', (i % 2 ? -5 : 5) + 'deg'); if (s.getBoundingClientRect().top > innerHeight) s.classList.add('away'); io.observe(s); }); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !RM) { last = performance.now(); } });
+})();
+</script>
 </body>
 </html>
