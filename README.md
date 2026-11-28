@@ -89,7 +89,7 @@ Ingen build og ingen afhængigheder. Det eneste eksterne er Google Fonts.
 - `tests/`: `node --test` kører logiktestene; `tests/shot.mjs` tager skærmbilleder med headless Edge.
 - `assets/raven.webp`, `assets/odin.webp`, `assets/fenrir.webp`: ravnen, Odin og Fenrir (AI-genereret til projektet og frilagt med alfakanal).
 - `assets/og.jpg`: delingsbillede til sociale medier.
-- `assets/favicon.svg`, `assets/favicon-32.png`, `assets/apple-touch-icon.png`, `favicon.ico`: favicon (blodrød dråbe på amber).
+- `assets/favicon.svg`, `assets/favicon-32.png`, `assets/apple-touch-icon.png`, `favicon.ico`: favicon (Bloom-blomsten: seks kronblade i farver fra de tre mønstre med gul midte på lys blush).
 - `assets/bloom-tiles.svg`, `assets/bloom-pods.svg`, `assets/bloom-carnival.svg`: de tre mønstre i The Bloom. De renderes til lærreder, når man nærmer sig kapitlet, og klippes i fliser, kapsler og kronblade, så hver form kan bevæge sig for sig selv.
 - `assets/multiverse.json`: kapitel IX's vektorgrafik (baggrund og 21 figurer, klippet ud af den leverede SVG og grupperet efter figur). Den hentes først, når man nærmer sig kapitlet.
 - `assets/audio/ch1.mp3` … `ch11.mp3`: musik pr. kapitel (AI-komponeret, sømløst loopet).
