@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bloody Brilliant · An Endless Interactive Nordic Story by Lars Sohl</title>
-<meta name="description" content="Bloody Brilliant is a free, scroll-driven interactive story in eleven chapters: a Nordic pastel fairy tale with trolls, northern lights and rainbow horses, built in the browser by Lars Sohl (kodekid.app).">
+<meta name="description" content="Bloody Brilliant is a free, scroll-driven interactive story in twelve chapters: a Nordic pastel fairy tale with trolls, northern lights and rainbow horses, built in the browser by Lars Sohl (kodekid.app).">
 <meta name="google-site-verification" content="MiZcZXneouJAoE5U7q7eBK49JFSMVCaDEN5d86miiNE">
 <meta name="google-site-verification" content="oPdQuFq7atz6uKqPM72RpZiLyM2NB-b3_twsGtSZdYI">
 <meta name="author" content="Lars Sohl">
@@ -30,7 +30,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://www.bloodybrilliant.xyz/#website","url":"https://www.bloodybrilliant.xyz/","name":"Bloody Brilliant","alternateName":"The Unreal of North","inLanguage":"en","publisher":{"@id":"https://www.kodekid.app/#org"},"creator":{"@id":"https://www.bloodybrilliant.xyz/about#lars"}},
-{"@type":["CreativeWork","WebApplication"],"@id":"https://www.bloodybrilliant.xyz/#work","name":"Bloody Brilliant: The Unreal of North","url":"https://www.bloodybrilliant.xyz/","description":"An endless, scroll-driven interactive story in eleven chapters that runs in the browser. It starts as a pastel Nordic fairy tale with trolls, northern lights and a sea serpent, can turn dark through a raven of ink, Norse gods and Ragnarök (grown-up mode), continues into a sideways world of rainbow horses and ends in a multiverse of nonsense before the world is reborn.","genre":["Interactive story","Interactive art","Web experience"],"keywords":"interactive story, scroll-driven storytelling, Nordic mythology, Ragnarök, Odin, Fenrir, troll, northern lights, creative coding, canvas, WebGL, kids","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and HTML5 canvas","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"audience":{"@type":"Audience","audienceType":"Children and adults"},"image":"https://www.bloodybrilliant.xyz/assets/og.jpg","inLanguage":"en","author":{"@id":"https://www.bloodybrilliant.xyz/about#lars"},"publisher":{"@id":"https://www.kodekid.app/#org"},"isPartOf":{"@id":"https://www.bloodybrilliant.xyz/#website"}},
+{"@type":["CreativeWork","WebApplication"],"@id":"https://www.bloodybrilliant.xyz/#work","name":"Bloody Brilliant: The Unreal of North","url":"https://www.bloodybrilliant.xyz/","description":"An endless, scroll-driven interactive story in twelve chapters that runs in the browser. It starts as a pastel Nordic fairy tale with trolls, northern lights and a sea serpent, can turn dark through a raven of ink, Norse gods and Ragnarök (grown-up mode), continues into a sideways world of rainbow horses and ends in a multiverse of nonsense before the world is reborn.","genre":["Interactive story","Interactive art","Web experience"],"keywords":"interactive story, scroll-driven storytelling, Nordic mythology, Ragnarök, Odin, Fenrir, troll, northern lights, creative coding, canvas, WebGL, kids","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and HTML5 canvas","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"audience":{"@type":"Audience","audienceType":"Children and adults"},"image":"https://www.bloodybrilliant.xyz/assets/og.jpg","inLanguage":"en","author":{"@id":"https://www.bloodybrilliant.xyz/about#lars"},"publisher":{"@id":"https://www.kodekid.app/#org"},"isPartOf":{"@id":"https://www.bloodybrilliant.xyz/#website"}},
 {"@type":"Person","@id":"https://www.bloodybrilliant.xyz/about#lars","name":"Lars Sohl","url":"https://www.bloodybrilliant.xyz/about","image":"https://www.bloodybrilliant.xyz/assets/lars-sohl.webp","jobTitle":"Art Director, photographer and Full Stack Creative","worksFor":{"@id":"https://www.kodekid.app/#org"},"sameAs":["https://www.kodekid.app/about","https://www.larssohl.dk"]},
 {"@type":"Organization","@id":"https://www.kodekid.app/#org","name":"KodeKid","url":"https://www.kodekid.app","founder":{"@id":"https://www.bloodybrilliant.xyz/about#lars"}}
 ]}
@@ -190,6 +190,7 @@ a{color:inherit;text-decoration:none}a:hover{color:#ee5a2c}
 <li>The Ink: the eye of Odin opens and follows you (grown-up mode).</li>
 <li>Prism: a sideways world of Dalí-like rainbow horses on stilts, floating islands and waterfalls that you can paint with colour.</li>
 <li>The Multiverse of Nonsense: figures escape a vector drawing and live by their own physics, until everything is pulled into a vortex and the world is reborn.</li>
+<li>The Drift: zero gravity in pastel space. A girl in VR goggles, a rocket, Saturn, a satellite, planets and cubes float, can be thrown and sing when they bump, and the troll drifts by in a space suit.</li>
 <li>The Bloom: the multiverse folds into a seed of light and three living pattern worlds (tiles, pink pod creatures, a carnival staircase) bloom into a flower before the world is reborn.</li>
 </ol>
 <p>Kids mode is the default and skips the dark chapters through a rainbow portal. Grown-ups can unlock them behind a small parental gate. Each chapter has its own music, and sound effects are synthesised live in the browser.</p>
@@ -543,7 +544,7 @@ class Component extends DCLogic {
     //  THE LONG TALE: chapters II-VI. Progress S.s runs 0..PMAX, then the
     //  world is reborn with a new seed, so the story never ends.
     // =====================================================================
-    const PMAX = 13.15; let RMAX = PMAX + 1;
+    const PMAX = 14.9; let RMAX = PMAX + 1;
     // raw scroll S.s runs 0..RMAX; story time P stretches chapter I over the first two raw units
     const toRaw = (x) => (x < 1 ? x * 2 : x + 1), toStory = (x) => (x < 2 ? x / 2 : x - 1);
     // kids' route (the default): I, II, III, then a bridge of light straight into Prism. The dark chapters IV-VII sleep.
@@ -557,9 +558,9 @@ class Component extends DCLogic {
     const adToP = (a) => (a <= PI ? a : a < PI + BSPAN ? PI : a - BSPAN);
     const storyOf = (s) => (S.kid ? kidToP(toStory(s)) : adToP(toStory(s))), rawOf = (P) => toRaw(S.kid ? pToKid(P) : P > PI ? P + BSPAN : P);
     const bqOf = (s) => { if (S.kid) return -1; const a = toStory(s); return a > PI && a < PI + BSPAN ? (a - PI) / BSPAN : -1; };
-    const isDark = (i) => (i > 2 && i < 7) || i === 9, chN = (i) => (S.kid && (i === 7 || i === 8 || i === 10) ? { 7: 'IV', 8: 'V', 10: 'VI' }[i] : CH[i].n);
+    const isDark = (i) => (i > 2 && i < 7) || i === 9, chN = (i) => (S.kid && (i === 7 || i === 8 || i === 10 || i === 11) ? { 7: 'IV', 8: 'V', 11: 'VI', 10: 'VII' }[i] : CH[i].n);
     const cAt = (P) => { if (S.bq >= 0) return 9; const i = chapterAt(P); return S.kid && isDark(i) ? (P > 7 ? 7 : 2) : i; };
-    const DISP = [0, 1, 2, 3, 4, 5, 9, 6, 7, 8, 10]; // reading order of the chapters
+    const DISP = [0, 1, 2, 3, 4, 5, 9, 6, 7, 8, 11, 10]; // reading order of the chapters
     const jumpRaw = (i) => (i === 9 ? (S.kid ? rawOf(KB1 + 0.02) : toRaw(PI + BSPAN * 0.04)) : i ? rawOf(CH[i].a + 0.1) : 0);
     { let m = self.props.mode; if (!m) try { m = localStorage.getItem('bb-mode'); } catch (e) {} S.kid = m !== 'adult'; }
     RMAX = toRaw(S.kid ? PMAX - KG : PMAX + BSPAN);
@@ -574,9 +575,10 @@ class Component extends DCLogic {
       { a: 7.85, n: 'IX', cap: 'IX — WHERE THE HORSES WALK ON AIR · SCROLL →', aria: 'Kapitel IX: Prism. En sidelæns verden, der går fra sort-hvid til regnbue, med langbenede heste med regnbuehaler, svævende øer og vandfald' },
       { a: 9.45, n: 'X', cap: 'X — THE MULTIVERSE OF NONSENSE', aria: 'Kapitel X: et skørt multivers, hvor figurerne flygter ud af billedet og flyver, kører og hopper mod al logik, mens hullerne efter dem viser andre universer' },
       { a: 99, n: 'VII', cap: 'VII — THE BLEEDING SKY', aria: 'Kapitel VII, kun for voksne: en blødende himmel over nåletårne, formørkede planeter og monstre fra det ydre rum, der viser sig i glimt og opløses i støv' },
-      { a: 11.15, n: 'XI', cap: 'XI — THE BLOOM', aria: 'Kapitel XI: multiverset folder sig til et frø af lys, og verden farves levende igen af fliser, lyserøde væsner og en karneval-trappe, før alt blomstrer og bliver genfødt' },
+      { a: 12.9, n: 'XII', cap: 'XII — THE BLOOM', aria: 'Kapitel XII: multiverset folder sig til et frø af lys, og verden farves levende igen af fliser, lyserøde væsner og en karneval-trappe, før alt blomstrer og bliver genfødt' },
+      { a: 11.15, n: 'XI', cap: 'XI — THE DRIFT', aria: 'Kapitel XI: vægtløshed. En pige med VR-briller svæver gennem et pastelfarvet rum med raket, Saturn, satellit, planeter, kugler og terninger, som kan kastes og synger når de støder sammen, mens trolden svæver forbi i rumdragt i en line' },
     ];
-    const chapterAt = (P) => { let i = 0; for (let k = 1; k < CH.length; k++) if (P >= CH[k].a - 0.06) i = k; return i; };
+    const chapterAt = (P) => { let i = 0, ba = -1; for (let k = 1; k < CH.length; k++) if (P >= CH[k].a - 0.06 && CH[k].a > ba) { i = k; ba = CH[k].a; } return i; }; // CH is not in story order: pick the latest start
     const hash2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
     const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy); return mix(mix(hash2(ix, iy), hash2(ix + 1, iy), ux), mix(hash2(ix, iy + 1), hash2(ix + 1, iy + 1), ux), uy); };
     const backOut = (x) => { const k = x - 1; return 1 + 2.70158 * k * k * k + 1.70158 * k * k; };
@@ -673,7 +675,7 @@ class Component extends DCLogic {
       genPrism(w);
       genMulti(w);
       genBlood(w);
-      genBloom(w);
+      genBloom(w); genDrift(w);
     }
 
     // ---------- II · the singing sky ----------
@@ -1582,6 +1584,10 @@ class Component extends DCLogic {
       { at: 10.3, fn: () => mvBeat(2) },
       { at: 10.6, fn: () => mvBeat(3) },
       { at: 10.92, fn: () => mvBeat(4) },
+      { at: 11.28, fn: () => { snd('chime'); snd('sparkle'); } },
+      { at: 11.56, fn: () => snd('giggle') },
+      { at: 12.32, fn: () => { snd('sparkle'); snd('chime'); } },
+      { at: 12.72, fn: () => snd('whoosh') },
       { at: 0.08, fn: () => snd('wake') },
       { at: 0.17, fn: () => snd('giggle') },
       { at: 0.4, fn: () => snd('chime') },
@@ -1590,7 +1596,7 @@ class Component extends DCLogic {
       { at: 0.77, fn: () => snd('chime') },
     ];
     let lastP = 0;
-    const BEAT_REV = { 7.02: ['wings'], 7.72: ['boom'], 7.805: ['whoosh'], 7.93: ['chime'], 8.15: ['neigh'], 9.05: ['neigh', 'gallop'], 9.52: ['boing'], 9.95: ['whoosh', 'boing'], 10.3: ['boing'], 10.6: ['zap', 'sparkle'], 10.92: ['whoosh'], 1.62: ['whale'], 2.02: ['whale', 'sparkle'], 2.95: ['wind'], 3.95: ['caw'], 4.62: ['boom'], 5.18: ['boom', 'caw'], 5.64: ['thunder'], 5.97: ['thunder'], 6.3: ['howl', 'boom'], 6.95: ['blink'], 0.08: ['wake'], 0.17: ['giggle'], 0.4: ['chime'], 0.52: ['splash'], 0.62: ['wind'], 0.77: ['chime'] };
+    const BEAT_REV = { 7.02: ['wings'], 7.72: ['boom'], 7.805: ['whoosh'], 7.93: ['chime'], 8.15: ['neigh'], 9.05: ['neigh', 'gallop'], 9.52: ['boing'], 9.95: ['whoosh', 'boing'], 10.3: ['boing'], 10.6: ['zap', 'sparkle'], 10.92: ['whoosh'], 11.28: ['chime'], 11.56: ['giggle'], 12.32: ['sparkle'], 12.72: ['whoosh'], 1.62: ['whale'], 2.02: ['whale', 'sparkle'], 2.95: ['wind'], 3.95: ['caw'], 4.62: ['boom'], 5.18: ['boom', 'caw'], 5.64: ['thunder'], 5.97: ['thunder'], 6.3: ['howl', 'boom'], 6.95: ['blink'], 0.08: ['wake'], 0.17: ['giggle'], 0.4: ['chime'], 0.52: ['splash'], 0.62: ['wind'], 0.77: ['chime'] };
     function beats(P) {
       const ok = (b) => (S.kid ? !(b.at > KC && b.at < KB0) : !b.kid);
       if (P > lastP) { for (const b of BEATS) if (ok(b) && lastP < b.at && P >= b.at) b.fn(); }
@@ -1602,6 +1608,7 @@ class Component extends DCLogic {
       if (ci === 0) { if (P < 1) surprise(); }
       else if (ci === 1) { for (let i = 0; i < 3; i++) W0.shoot.push(mkShoot()); }
       else if (ci === 2) { pick(W0.lanterns).va += rr(-2, 2); for (const e of W0.eyes) e.bl = 1; }
+      else if (ci === 11) { const dr = W0.dr; if (dr && dr.b) { const b = pick(dr.b.filter((o) => o.kind === 'ball' || o.kind === 'cube')); if (!b.held) { b.va += rr(-1.2, 1.2); b.jv -= 1.4; b.jn = rr(0, 6.28); } } }
       else if (ci === 8) { const m = W0.mv; if (m && m.st) { mvClone(m, rr(0.1, 0.9) * S.W, rr(0.1, 0.9) * S.H, null, false); snd(pick(['honk', 'cluck', 'boing'])); } }
       else if (ci === 3) splatter(stx, rr(0.1, 0.9) * S.W, rr(0.6, 0.95) * S.H, rr(8, 20), 'rgba(12,7,7,0.8)');
       else if (ci === 5) { if (R() < 0.5) strike(rr(0.1, 0.9) * S.W, rr(0.3, 0.85) * S.H); else { S.gl = 1; for (let k = 0; k < W0.hot.length; k++) if (R() < 0.3) W0.hot[k] = 1; } }
@@ -1627,6 +1634,7 @@ class Component extends DCLogic {
       else if (ci === 8) mvClick(x, y);
       else if (ci === 9) bloodClick(x, y);
       else if (ci === 10) bloomClick(x, y);
+      else if (ci === 11) driftClick(x, y);
     }
 
     // ---------- chapter UI: caption with rune-scramble, rail, scroll hint ----------
@@ -1683,7 +1691,7 @@ class Component extends DCLogic {
       const ci = cAt(S.P);
       menu.innerHTML = '<small>SOUND &amp; CHAOS</small><div class="row"><button type="button" class="pill' + (S.auto ? ' hot' : '') + '" data-mplay="" aria-pressed="' + !!S.auto + '">' + (S.auto ? '&#9632; STOP' : '&#9654; PLAY') + '</button><button type="button" class="pill" data-msnd="">' + (AU.on ? 'SOUND ON' : 'SOUND OFF') + '</button><button type="button" class="pill hot" data-mchaos="">&#10022; CHAOS</button>' + (S.chaos ? '<button type="button" class="pill" data-morder="">ORDER</button>' : '') + '</div>' +
         '<small>WHO IS READING?</small><div class="row"><button type="button" class="pill' + (S.kid ? ' hot' : '') + '" data-mmode="kid" aria-pressed="' + S.kid + '">&#10022; KIDS</button><button type="button" class="pill' + (S.kid ? '' : ' hot') + '" data-mmode="adult" aria-pressed="' + !S.kid + '">&#9790; GROWN-UPS</button></div><small>CHAPTERS</small>' +
-        '<div class="grid">' + DISP.map((i) => S.kid && isDark(i) ? '' : '<button type="button" class="mi' + (i === ci ? ' on' : '') + '" data-mch="' + i + '"><em>' + chN(i) + '</em>' + ['The Unreal North', 'The Singing Sky', 'Lantern Woods', 'Sunfall', 'Bloody Brilliant', 'Ragnar\u00f6k', 'The Ink', 'Prism', 'Multiverse', 'The Bleeding Sky', 'The Bloom'][i] + '</button>').join('') + '</div>' +
+        '<div class="grid">' + DISP.map((i) => S.kid && isDark(i) ? '' : '<button type="button" class="mi' + (i === ci ? ' on' : '') + '" data-mch="' + i + '"><em>' + chN(i) + '</em>' + ['The Unreal North', 'The Singing Sky', 'Lantern Woods', 'Sunfall', 'Bloody Brilliant', 'Ragnar\u00f6k', 'The Ink', 'Prism', 'Multiverse', 'The Bleeding Sky', 'The Bloom', 'The Drift'][i] + '</button>').join('') + '</div>' +
         '<small>&nbsp;</small><div class="row"><a class="pill" href="/about">ABOUT</a><a class="pill" href="https://www.kodekid.app" target="_blank" rel="noopener">BY KODEKID.APP</a></div>';
     }
     function menuOpen(open) {
@@ -2214,7 +2222,7 @@ class Component extends DCLogic {
       if (TAPE.dir > 0) { TAPE.hold = v < -0.05 ? TAPE.hold + dt : 0; if (TAPE.hold > 0.06) { TAPE.dir = -1; TAPE.hold = 0; } }
       else { TAPE.hold = v > -0.012 ? TAPE.hold + dt : 0; if (TAPE.hold > 0.12) { TAPE.dir = 1; TAPE.hold = 0; } }
       TAPE.rate += ((TAPE.dir < 0 ? clamp(0.75 - v * 1.4, 0.75, 2.4) : 1) - TAPE.rate) * Math.min(1, dt * 6);
-      const seq = S.kid ? [0, 1, 2, 7, 8, 10] : DISP, si = seq.indexOf(ci), near = [seq[si - 1], ci, seq[si + 1]];
+      const seq = S.kid ? [0, 1, 2, 7, 8, 11, 10] : DISP, si = seq.indexOf(ci), near = [seq[si - 1], ci, seq[si + 1]];
       for (const n of near) if (n != null) bedLoad(n);
       AU.beds.forEach((b, i) => {
         const want = i === ci ? 1 : 0;
@@ -2315,9 +2323,12 @@ class Component extends DCLogic {
       zap: (x) => { const t0 = AU.ctx.currentTime; osc('sawtooth', 1900, 80, t0, 0.28, 0.1, 0.002, 0.35, x); osc('square', 950, 50, t0 + 0.02, 0.2, 0.05, 0.002, 0.3, x); osc('sine', 300, 2400, t0, 0.18, 0.12, 0.002, 0.4, x); },
       honk: (x) => { const t0 = AU.ctx.currentTime; for (let r = 0; r < 2; r++) { osc('square', 330, 320, t0 + r * 0.22, 0.16, 0.07, 0.01, 0.15, x); osc('square', 415, 400, t0 + r * 0.22, 0.16, 0.055, 0.01, 0.15, x); } },
       cluck: (x) => { const t0 = AU.ctx.currentTime; for (let r = 0; r < 3; r++) voice(t0 + r * 0.13, 0.1, [[0, 520 + r * 60], [0.1, 900]], 'sawtooth', [1400], 2.5, 0.16, 0.1, 28, 50, x); },
+      thrust: (x) => { const t0 = AU.ctx.currentTime, n = noiz(t0, 1.9, 0.28, 'lowpass', 300, 1400, 1.2, 0.15, 0.5, x); osc('sine', 55, 80, t0, 1.8, 0.35, 0.1, 0.3, x); n.f.frequency.exponentialRampToValueAtTime(260, t0 + 2.2); },
+      ping: (x) => { const t0 = AU.ctx.currentTime; for (let i = 0; i < 3; i++) { osc('sine', 1568, 0, t0 + i * 0.26, 0.5, 0.12 * (1 - i * 0.25), 0.002, 0.9, x); osc('sine', 3136, 0, t0 + i * 0.26, 0.2, 0.03, 0.002, 0.9, x); } },
+      vr: () => { const t0 = AU.ctx.currentTime; osc('sine', 180, 1100, t0, 0.9, 0.16, 0.05, 0.7); osc('triangle', 360, 2200, t0 + 0.05, 0.8, 0.05, 0.05, 0.8); for (let i = 0; i < 7; i++) osc('triangle', note(784, i), 0, t0 + 0.5 + i * 0.06, 0.5, 0.05, 0.002, 0.8); },
       whoosh: () => { const t0 = AU.ctx.currentTime, n = noiz(t0, 1.4, 0.3, 'bandpass', 200, 0, 1.4, 0.5, 0.6); n.f.frequency.exponentialRampToValueAtTime(2600, t0 + 0.8); n.f.frequency.exponentialRampToValueAtTime(300, t0 + 1.9); },
     };
-    const SND_MIN = { scream: 900, roar: 2500, screech: 700, drip: 300, boing: 90, zap: 110, honk: 600, cluck: 350, wings: 90, neigh: 400, gallop: 2500, glitch: 160, splat: 70, bloop: 40, whoosh: 900, whale: 600 };
+    const SND_MIN = { scream: 900, roar: 2500, screech: 700, drip: 300, boing: 90, zap: 110, honk: 600, cluck: 350, wings: 90, neigh: 400, gallop: 2500, glitch: 160, splat: 70, bloop: 40, whoosh: 900, whale: 600, thrust: 600, ping: 500, vr: 400 };
     function snd(name, a) {
       if (!AU.on || !AU.ctx || AU.ctx.state !== 'running' || !SFX[name]) return;
       const now = performance.now(); if (AU.last[name] && now - AU.last[name] < (SND_MIN[name] || 60)) return; AU.last[name] = now;
@@ -3107,7 +3118,7 @@ class Component extends DCLogic {
     }
 
     // =====================================================================
-    //  XI · THE BLOOM (for everyone)
+    //  XII · THE BLOOM (for everyone)
     //  The multiverse folds into a single point of light, and out of that seed the world is
     //  coloured back to life with the three pattern artworks (assets/bloom-*.svg):
     //   1. hush      a heartbeat in the night; navy/red/cream Truchet tiles wake in a ring around
@@ -3265,7 +3276,7 @@ class Component extends DCLogic {
       B.last = q;
     }
     function bloomClick(x, y) {
-      const B = W0.bm, q = clamp((S.P - 11.15) / 2, 0, 1), pan = x / S.W * 2 - 1; if (!B.tiles) return;
+      const B = W0.bm, q = clamp((S.P - 12.9) / 2, 0, 1), pan = x / S.W * 2 - 1; if (!B.tiles) return;
       B.rip.push({ id: ++B.rid, x, y, r: 0, v: 900, life: 1 });
       const tr = B.troll; if (tr.hit && Math.hypot(x - tr.hit[0], y - tr.hit[1]) < tr.hit[2]) { tr.t0 = S.t; tr.found++; snd('giggle', pan); snd('chime'); bloomBurst(x, y, 90, true); for (let i = 0; i < 5; i++) setTimeout(() => bloomBurst(rr(0.1, 0.9) * S.W, -10, 30, false), i * 160); return; }
       for (const p of B.pods || []) { if (!p.hit) continue; if (Math.abs(x - p.hit[0]) < p.hit[2] && Math.abs(y - p.hit[1]) < p.hit[3]) {
@@ -3273,6 +3284,374 @@ class Component extends DCLogic {
           p.jump = 1; podNote(p.note, pan); bloomBurst(x, y - 20, 18, false); return; } }
       const tl = B.tiles.reduce((a, o) => (Math.hypot(o.x - x, o.y - y) < Math.hypot(a.x - x, a.y - y) ? o : a)); tl.rot += 2;
       bloomBurst(x, y, q > 0.56 ? 46 : 22, q > 0.56); snd(q > 0.56 ? 'firework' : 'sparkle', pan); snd('pop', pan);
+    }
+
+    // =====================================================================
+    //  XI · THE DRIFT: zero gravity. A girl in VR goggles floats through a pastel space with her
+    //  rocket, Saturn, a satellite, planets, balls and cubes. Everything has weight but nothing falls:
+    //  throw it and it sails on, bumps, sings a note and slowly finds its way home. Her body is a
+    //  skinned mesh (head, raised hand, hanging arm, hips and knees bend), the troll drifts by in a
+    //  space suit on a verlet tether, and her goggles can show you what she sees.
+    // =====================================================================
+    const DR = { img: null, ok: false, loading: false, holo: [], cells: null };
+    // atlas rects [x, y, w, h] (artwork at 0.75 px per unit) and each object's centre in the 3000 x 2000 artwork
+    const DR_R = [[375, 1636, 301, 301], [0, 1636, 373, 373], [1124, 1636, 117, 116], [1243, 1636, 116, 116], [963, 1636, 159, 160], [0, 1113, 685, 521], [0, 0, 1064, 1111], [687, 1113, 347, 385], [678, 1636, 283, 258], [1036, 1113, 777, 374], [1066, 0, 477, 568]];
+    const DR_C = [[1283, 1590], [2577, 1595], [1674, 1733], [1989, 787], [796, 1029], [664, 1506], [1655, 938], [2596, 945], [361, 1161], [2309, 390], [525, 524]];
+    const DR_K = ['planet', 'planet', 'ball', 'ball', 'ball', 'sat', 'girl', 'cube', 'cube', 'saturn', 'rocket'];
+    const DR_Z = [1.02, 0.9, 1.08, 0.86, 0.94, 0.97, 1, 0.92, 1.05, 0.88, 0.96];
+    const DR_NOTE = [2, 1, 9, 8, 7, 3, 5, 4, 6, 0, 3]; // big things sing low
+    const DRPAL = { top: hex('#0d1434'), mid: hex('#241a55'), low: hex('#56306f'), glow: hex('#ff9ec7'), teal: hex('#7fe3e8'), vio: hex('#9b6bff'), peach: hex('#ffc89a'), star: hex('#fff6e4'), holo: hex('#7ff6ff'), holo2: hex('#ff8ef0') };
+    function driftLoad() {
+      if (DR.loading) return; DR.loading = true;
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => {
+        DR.img = im; DR.ok = true;
+        // hologram twins for the goggles' view: tinted, scan-lined, made once
+        DR.holo = DR_R.map((r) => { const c = mkC(r[2], r[3]), g = c.getContext('2d'); g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); g.globalCompositeOperation = 'source-atop';
+          const gr = g.createLinearGradient(0, 0, r[2], r[3]); gr.addColorStop(0, css(DRPAL.holo, 0.85)); gr.addColorStop(1, css(DRPAL.holo2, 0.85)); g.fillStyle = gr; g.fillRect(0, 0, r[2], r[3]);
+          g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,0.45)'; for (let y = 0; y < r[3]; y += 5) g.fillRect(0, y, r[2], 2); return c; });
+        // which mesh cells of the girl hold any paint (empty cells are skipped every frame)
+        const r = DR_R[6], c = mkC(r[2], r[3]), g = c.getContext('2d'); g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+        const d = g.getImageData(0, 0, r[2], r[3]).data, NC = DRM.nx, NR = DRM.ny, cw = r[2] / NC, ch = r[3] / NR, on = new Uint8Array(NC * NR);
+        for (let y = 0; y < r[3]; y += 3) for (let x = 0; x < r[2]; x += 3) if (d[(y * r[2] + x) * 4 + 3] > 8) on[Math.min(NR - 1, (y / ch) | 0) * NC + Math.min(NC - 1, (x / cw) | 0)] = 1;
+        const dil = new Uint8Array(NC * NR); for (let j = 0; j < NR; j++) for (let i = 0; i < NC; i++) { let v = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < NC && jj < NR && on[jj * NC + ii]) v = 1; } dil[j * NC + i] = v; }
+        DR.cells = dil;
+      };
+      im.src = 'assets/drift.webp';
+    }
+    function genDrift(w) { w.dr = { b: null, key: '', fx: [], rings: [], vr: 0, vrT: -99, last: -1, pm: null, pv: [0, 0], tonk: 0, touch: 0, tr: null, rope: null, stars: null, motes: null, far: null, comet: null }; }
+    // ---------- the girl's skeleton: rest-pose pivots in sprite pixels, children before parents ----------
+    const DRM = { nx: 13, ny: 13 };
+    const drS = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    function drBones(t, g) {
+      const s = reduce ? 0.4 : 1, ph = g.ph, sw = g.swim; // sw: an extra kick after a throw or a bump
+      return {
+        kA: (0.09 * Math.sin(t * 0.52 + ph - 0.9) + sw * 0.14 * Math.sin(t * 6)) * s, hA: (0.055 * Math.sin(t * 0.52 + ph) + sw * 0.08 * Math.sin(t * 6 + 1)) * s,
+        kB: (0.1 * Math.sin(t * 0.47 + ph + 1.3) - sw * 0.14 * Math.sin(t * 6 + 2)) * s, hB: (0.06 * Math.sin(t * 0.47 + ph + 2.3) - sw * 0.08 * Math.sin(t * 6 + 3)) * s,
+        head: clamp(g.look, -0.16, 0.16) + 0.05 * Math.sin(t * 0.61 + ph) * s, fore: (0.11 * Math.sin(t * 1.05 + ph) + g.wave * 0.35 * Math.sin(t * 11)) * s, arm: 0.05 * Math.sin(t * 0.7 + ph + 0.6) * s,
+      };
+    }
+    const DRB_HIP = [330, 500], DRB_KA = [720, 655], DRB_KB = [607, 816];
+    function rot2(p, c, a) { if (!a) return p; const ca = Math.cos(a), sa = Math.sin(a), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * ca - y * sa, c[1] + x * sa + y * ca]; }
+    function drSkin(x, y, B) {
+      let p = [x, y];
+      const rx = x - DRB_HIP[0], ry = y - DRB_HIP[1], d = Math.hypot(rx, ry), an = Math.atan2(ry, rx);
+      const leg = drS(110, 430, d) * (an > -0.6 && an < 1.6 ? 1 : 0), split = drS(0.7, 0.5, an), wA = leg * split, wB = leg * (1 - split);
+      if (wA > 0) { p = rot2(p, DRB_KA, B.kA * wA * drS(360, 560, d)); p = rot2(p, DRB_HIP, B.hA * wA); }
+      if (wB > 0) { p = rot2(p, DRB_KB, B.kB * wB * drS(360, 560, d)); p = rot2(p, DRB_HIP, B.hB * wB); }
+      const wh = 1 - drS(140, 250, Math.hypot(x - 222, y - 112)); if (wh > 0) p = rot2(p, [210, 215], B.head * wh);
+      const wf = drS(345, 250, y) * drS(372, 405, x) * (1 - drS(525, 560, x)); if (wf > 0) p = rot2(p, [432, 332], B.fore * wf);
+      const wl = drS(470, 560, y) * (1 - drS(165, 230, x)) * (1 - drS(740, 790, y)); if (wl > 0) p = rot2(p, [78, 446], B.arm * wl);
+      return p;
+    }
+    // one textured triangle: clip to the (slightly fattened) target, map the source cell onto it
+    function drTri(img, ox, oy, s0, s1, s2, p0, p1, p2, cx, cy, cw, ch) {
+      const mx = (p0[0] + p1[0] + p2[0]) / 3, my = (p0[1] + p1[1] + p2[1]) / 3, fat = (p) => { const dx = p[0] - mx, dy = p[1] - my, l = Math.hypot(dx, dy) || 1, k = 1 + 0.9 / l; return [mx + dx * k, my + dy * k]; };
+      const q0 = fat(p0), q1 = fat(p1), q2 = fat(p2);
+      const den = (s1[0] - s0[0]) * (s2[1] - s0[1]) - (s2[0] - s0[0]) * (s1[1] - s0[1]); if (!den) return;
+      const a = ((p1[0] - p0[0]) * (s2[1] - s0[1]) - (p2[0] - p0[0]) * (s1[1] - s0[1])) / den, b = ((p1[1] - p0[1]) * (s2[1] - s0[1]) - (p2[1] - p0[1]) * (s1[1] - s0[1])) / den;
+      const c = ((p2[0] - p0[0]) * (s1[0] - s0[0]) - (p1[0] - p0[0]) * (s2[0] - s0[0])) / den, d = ((p2[1] - p0[1]) * (s1[0] - s0[0]) - (p1[1] - p0[1]) * (s2[0] - s0[0])) / den;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.closePath(); ctx.clip();
+      ctx.transform(a, b, c, d, p0[0] - a * s0[0] - c * s0[1], p0[1] - b * s0[0] - d * s0[1]);
+      ctx.drawImage(img, ox + cx, oy + cy, cw, ch, cx, cy, cw, ch); ctx.restore();
+    }
+    // the girl: skin the grid, then place it in the world (position, angle, scale, squash)
+    function drGirl(g, B, M) {
+      const r = DR_R[6], NC = DRM.nx, NR = DRM.ny, cw = r[2] / NC, ch = r[3] / NR, img = DR.img, toW = (p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
+      if (FPG.lite || !DR.cells) { ctx.save(); ctx.transform(M[0], M[1], M[2], M[3], M[4], M[5]); ctx.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); ctx.restore(); return; }
+      const V = DRM.v || (DRM.v = []);
+      for (let j = 0; j <= NR; j++) for (let i = 0; i <= NC; i++) V[j * (NC + 1) + i] = toW(drSkin(i * cw, j * ch, B));
+      for (let j = 0; j < NR; j++) for (let i = 0; i < NC; i++) {
+        if (!DR.cells[j * NC + i]) continue;
+        const x0 = i * cw, y0 = j * ch, a = V[j * (NC + 1) + i], b = V[j * (NC + 1) + i + 1], c = V[(j + 1) * (NC + 1) + i], d = V[(j + 1) * (NC + 1) + i + 1];
+        const sx = Math.max(0, x0 - 1), sy = Math.max(0, y0 - 1), sw = Math.min(r[2] - sx, cw + 2), sh = Math.min(r[3] - sy, ch + 2);
+        drTri(img, r[0], r[1], [x0, y0], [x0 + cw, y0], [x0, y0 + ch], a, b, c, sx, sy, sw, sh);
+        drTri(img, r[0], r[1], [x0 + cw, y0], [x0 + cw, y0 + ch], [x0, y0 + ch], b, d, c, sx, sy, sw, sh);
+      }
+    }
+    // ---------- layout: the artwork's own composition is home; portrait screens get it turned on its side ----------
+    function driftLayout(dr) {
+      const W = S.W, H = S.H, key = W + 'x' + H; if (dr.key === key) return; dr.key = key;
+      const port = H > W * 1.05, k = (port ? Math.min(W / 1900, H / 3000) : Math.min(W / 3000, H / 2000)) * 1.02; dr.k = k;
+      if (!dr.b) dr.b = DR_R.map((r, i) => ({ i, kind: DR_K[i], z: DR_Z[i], ph: rr(0, 6.28), x: 0, y: 0, vx: 0, vy: 0, a: 0, va: rr(-0.05, 0.05), j: 0, jv: 0, jn: 0, thrust: 0, held: false, swim: 0, wave: 0, look: 0, note: DR_NOTE[i], seen: 0, trail: [] }));
+      for (const b of dr.b) {
+        const c = DR_C[b.i], hx = port ? 0.08 + 0.84 * c[1] / 2000 : c[0] / 3000, hy = port ? 0.06 + 0.88 * c[0] / 3000 : c[1] / 2000;
+        b.hx = hx; b.hy = hy; b.s = k / 0.75 * b.z; const r = DR_R[b.i]; b.w = r[2] * b.s; b.h = r[3] * b.s;
+        b.r = b.kind === 'girl' ? b.h * 0.3 : b.kind === 'rocket' ? b.h * 0.3 : b.kind === 'sat' ? b.h * 0.36 : b.kind === 'saturn' ? b.h * 0.38 : Math.min(b.w, b.h) * 0.46;
+        b.m = b.kind === 'girl' ? b.r * b.r * 3 : b.r * b.r;
+        if (!b.seen) { b.x = hx * W; b.y = hy * H; b.seen = 1; }
+      }
+      const U = Math.min(W, H);
+      dr.stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: R(), y: R(), z: pick([0.2, 0.45, 0.8]), r: rr(0.6, 1.8), ph: rr(0, 6.28), c: R() < 0.2 ? pick([DRPAL.glow, DRPAL.teal, DRPAL.peach]) : DRPAL.star }));
+      dr.motes = Array.from({ length: 26 }, () => ({ x: R(), y: R(), r: rr(0.004, 0.022) * U, z: rr(1.3, 2.4), ph: rr(0, 6.28), c: pick([DRPAL.glow, DRPAL.teal, DRPAL.peach, DRPAL.vio]) }));
+      dr.far = Array.from({ length: 7 }, (_, n) => ({ i: [0, 1, 2, 3, 4, 7, 9][n], x: R(), y: R(), s: rr(0.1, 0.2), z: rr(0.15, 0.35), a: rr(0, 6.28), va: rr(-0.05, 0.05), v: rr(-0.006, 0.006) }));
+    }
+    function drNote(k, pan, vol) {
+      if (!AU.on || !AU.ctx || AU.ctx.state !== 'running') return; const t0 = AU.ctx.currentTime, f = note(196, k);
+      osc('sine', f, 0, t0, 1.6, 0.13 * (vol || 1), 0.006, 0.8, pan); osc('triangle', f * 2, 0, t0, 0.7, 0.04 * (vol || 1), 0.004, 0.9, pan); osc('sine', f * 3.01, 0, t0 + 0.02, 0.5, 0.02 * (vol || 1), 0.004, 0.9, pan);
+    }
+    function drFx(x, y, n, kind, sp, cols) {
+      const dr = W0.dr, u = S.u; n = Math.round(n * (reduce ? 0.4 : 1));
+      for (let i = 0; i < n; i++) { const a = R() * 6.283, v = rr(0.2, 1) * (sp || 220); dr.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dl: rr(0.35, 0.8), s: rr(2, 5) * u / 900 * (kind === 1 ? 5 : 1), k: kind || 0, c: pick(cols || [DRPAL.star, DRPAL.glow, DRPAL.teal, DRPAL.peach]), a: R() * 6.28 }); }
+      if (dr.fx.length > 420) dr.fx.splice(0, dr.fx.length - 420);
+    }
+    // the troll in his space suit: a tether, a jetpack, a bubble helmet with an antenna
+    function drTrollInit(dr) { const s = dr.b[5]; dr.tr = { x: s.x + S.u * 0.15, y: s.y - S.u * 0.1, vx: 0, vy: 0, a: 0, va: 0.2, hop: 0, wave: 0, jet: 0, held: false, hit: null }; dr.rope = Array.from({ length: 14 }, () => [s.x, s.y, s.x, s.y]); }
+    function trollSuit(r, t, tr) {
+      const wv = tr.wave, sw = Math.sin(t * 1.3), suit = css(hex('#f4f1ff')), suitD = css(hex('#c9c4e6')), glove = css(C.orange);
+      // jetpack behind the body
+      ctx.fillStyle = css(hex('#b9b3dc')); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-r * 0.78, r * 0.62, r * 1.56, r * 1.5, r * 0.3) : ctx.rect(-r * 0.78, r * 0.62, r * 1.56, r * 1.5); ctx.fill();
+      ctx.fillStyle = css(C.orange); ctx.fillRect(-r * 0.78, r * 1.18, r * 1.56, r * 0.14);
+      ctx.fillStyle = css(hex('#4b4670')); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * r * 0.5 - r * 0.16, r * 2.08); ctx.lineTo(sd * r * 0.5 + r * 0.16, r * 2.08); ctx.lineTo(sd * r * 0.5 + r * 0.24, r * 2.34); ctx.lineTo(sd * r * 0.5 - r * 0.24, r * 2.34); ctx.closePath(); ctx.fill(); }
+      if (tr.jet > 0.02) { ctx.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) { const L = r * (0.6 + 1.4 * tr.jet) * (0.85 + 0.3 * Math.random()), g = ctx.createLinearGradient(0, r * 2.34, 0, r * 2.34 + L); g.addColorStop(0, css(hex('#fff3b0'), 0.95 * tr.jet)); g.addColorStop(0.4, css(C.orange, 0.7 * tr.jet)); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sd * r * 0.5 - r * 0.2, r * 2.34); ctx.lineTo(sd * r * 0.5 + r * 0.2, r * 2.34); ctx.lineTo(sd * r * 0.5, r * 2.34 + L); ctx.closePath(); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
+      ctx.lineCap = 'round';
+      // puffy legs that paddle slowly, orange boots
+      for (const sd of [-1, 1]) { const a = Math.sin(t * 1.1 + (sd > 0 ? 0 : 2)) * 0.35, hx = sd * r * 0.32, hy = r * 1.85, fx = hx + sd * r * 0.2 + Math.sin(a) * r * 0.55, fy = hy + r * 0.85 + Math.cos(a) * r * 0.1;
+        ctx.strokeStyle = suitD; ctx.lineWidth = r * 0.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + sd * r * 0.15, hy + r * 0.5, fx, fy); ctx.stroke();
+        ctx.strokeStyle = suit; ctx.lineWidth = r * 0.4; ctx.stroke();
+        ctx.fillStyle = glove; ctx.beginPath(); ctx.ellipse(fx + sd * r * 0.06, fy + r * 0.1, r * 0.26, r * 0.18, a * 0.5, 0, 6.283); ctx.fill(); }
+      // the suit
+      const tg = ctx.createLinearGradient(-r * 0.7, 0, r * 0.7, 0); tg.addColorStop(0, css(hex('#ffffff'))); tg.addColorStop(1, css(hex('#d8d2f2')));
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, r * 1.38, r * 0.74, r * 0.78, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = css(hex('#3d4270')); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-r * 0.32, r * 1.12, r * 0.64, r * 0.42, r * 0.08) : ctx.rect(-r * 0.32, r * 1.12, r * 0.64, r * 0.42); ctx.fill();
+      [[C.pink, 0], [C.yellow, 1.7], [DRPAL.teal, 3.1]].forEach((L, i) => { ctx.beginPath(); ctx.arc(-r * 0.17 + i * r * 0.17, r * 1.27, r * 0.065, 0, 6.283); ctx.fillStyle = css(L[0], 0.45 + 0.55 * (Math.sin(t * 3 + L[1]) > 0 ? 1 : 0)); ctx.fill(); });
+      ctx.fillStyle = css(C.orange); ctx.fillRect(-r * 0.25, r * 1.62, r * 0.5, r * 0.08);
+      // arms: one floats, one waves at whoever comes near
+      for (const sd of [-1, 1]) { const up = sd > 0 ? wv : 0, a0 = sd > 0 ? 0.5 + sw * 0.25 : 0.8 - sw * 0.2, sx = sd * r * 0.62, sy = r * 1.05;
+        const ex = sx + sd * mix(Math.cos(a0) * r * 0.85, r * 0.5, up), ey = sy + mix(Math.sin(a0) * r * 0.85, -r * 0.95 + Math.sin(t * 11) * r * 0.25, up);
+        ctx.strokeStyle = suitD; ctx.lineWidth = r * 0.4; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + sd * r * 0.4, sy + r * 0.05, ex, ey); ctx.stroke();
+        ctx.strokeStyle = suit; ctx.lineWidth = r * 0.31; ctx.stroke(); ctx.beginPath(); ctx.arc(ex, ey, r * 0.17, 0, 6.283); ctx.fillStyle = glove; ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(0, r * 0.93, r * 0.98, r * 0.24, 0, 0, 6.283); ctx.fillStyle = css(hex('#dcd6f4')); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, r * 0.88, r * 0.98, r * 0.12, 0, Math.PI, 6.283); ctx.fillStyle = css(hex('#ffffff')); ctx.fill();
+    }
+    function trollSpaceHelmet(r, t) {
+      const R0 = r * 1.4, cy = -r * 0.05;
+      const g = ctx.createRadialGradient(-r * 0.5, cy - r * 0.6, r * 0.1, 0, cy, R0); g.addColorStop(0, 'rgba(240,250,255,0.3)'); g.addColorStop(0.75, 'rgba(170,200,255,0.08)'); g.addColorStop(1, 'rgba(220,235,255,0.4)');
+      ctx.beginPath(); ctx.arc(0, cy, R0, 0, 6.283); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.lineWidth = r * 0.06; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, cy, R0 * 0.8, Math.PI * 1.15, Math.PI * 1.42); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(R0 * 0.55, cy + R0 * 0.5, r * 0.07, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+      const ax = R0 * 0.62, ay = cy - R0 * 0.78, tx = ax + r * 0.35 + Math.sin(t * 1.7) * r * 0.08, ty = ay - r * 0.62;
+      ctx.strokeStyle = css(hex('#c9c4e6')); ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(ax + r * 0.05, ay - r * 0.35, tx, ty); ctx.stroke();
+      const blink = 0.4 + 0.6 * Math.max(0, Math.sin(t * 4)); ctx.beginPath(); ctx.arc(tx, ty, r * 0.13, 0, 6.283); ctx.fillStyle = css(hex('#ff6b9a'), blink); ctx.fill();
+      ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(tx, ty, 0, tx, ty, r * 0.6); gl.addColorStop(0, css(hex('#ff6b9a'), 0.5 * blink)); gl.addColorStop(1, 'rgba(255,107,154,0)'); ctx.fillStyle = gl; ctx.fillRect(tx - r * 0.6, ty - r * 0.6, r * 1.2, r * 1.2); ctx.globalCompositeOperation = 'source-over';
+    }
+    function driftTroll(dr, q, t, dt, A) {
+      const W = S.W, H = S.H, u = S.u, s = dr.b[5]; if (!dr.tr) drTrollInit(dr);
+      const tr = dr.tr, tin = sstep(0.18, 0.28, q) * (1 - sstep(0.78, 0.86, q)), L = u * 0.38, r = u * 0.032;
+      const ax = s.x + Math.cos(s.a + 0.5) * s.r * 0.6, ay = s.y + Math.sin(s.a + 0.5) * s.r * 0.6;
+      if (tin <= 0.001) { tr.x = ax; tr.y = ay; tr.vx = tr.vy = 0; tr.hit = null; for (const p0 of dr.rope) { p0[0] = p0[2] = ax; p0[1] = p0[3] = ay; } return; }
+      tr.hop = Math.max(0, tr.hop - dt * 0.8); tr.jet = Math.max(tr.jet * Math.pow(0.08, dt), tr.hop); tr.wave = Math.max(0, tr.wave - dt * 0.6);
+      if (!tr.held) {
+        const ox = W * 0.5 - ax, oy = H * 0.45 - ay, ol = Math.hypot(ox, oy) || 1, wx = ax + ox / ol * L * 0.55 + Math.cos(t * 0.19 + 1) * L * 0.4, wy = ay + oy / ol * L * 0.55 + Math.sin(t * 0.15) * L * 0.35;
+        tr.vx += ((wx - tr.x) * 0.35 - tr.vx * 0.25) * dt; tr.vy += ((wy - tr.y) * 0.35 - tr.vy * 0.25) * dt;
+        const dx = tr.x - ax, dy = tr.y - ay, d = Math.hypot(dx, dy) || 1; if (d > L) { const f = (d - L) * 6; tr.vx -= dx / d * f * dt; tr.vy -= dy / d * f * dt; }
+        tr.x += tr.vx * dt; tr.y += tr.vy * dt; tr.va += (0.22 - tr.va) * dt * 0.3; tr.a += tr.va * dt * (reduce ? 0.3 : 1);
+        if (tr.x < r * 2 || tr.x > W - r * 2) tr.vx = -tr.vx * 0.6, tr.x = clamp(tr.x, r * 2, W - r * 2); if (tr.y < r * 2 || tr.y > H - r * 3) tr.vy = -tr.vy * 0.6, tr.y = clamp(tr.y, r * 2, H - r * 3);
+      }
+      const g = dr.b[6]; if (Math.hypot(S.px - tr.x, S.py - tr.y) < u * 0.16 || Math.hypot(g.x - tr.x, g.y - tr.y) < g.r * 1.5) tr.wave = Math.min(1, tr.wave + dt * 3);
+      const x = mix(ax, tr.x, tin), y = mix(ay, tr.y, tin), sc = mix(0.2, 1, tin), bx = x - Math.sin(tr.a) * r * 1.4 * sc, by = y + Math.cos(tr.a) * r * 1.4 * sc;
+      // the tether: verlet points between the satellite's hatch and the jetpack
+      const rp = dr.rope, n = rp.length, seg = L * 1.02 / (n - 1);
+      for (let i = 1; i < n - 1; i++) { const p0 = rp[i], vx = (p0[0] - p0[2]) * 0.96, vy = (p0[1] - p0[3]) * 0.96; p0[2] = p0[0]; p0[3] = p0[1]; p0[0] += vx + Math.sin(t * 0.9 + i) * 0.04; p0[1] += vy + Math.cos(t * 0.7 + i) * 0.04; }
+      rp[0][0] = ax; rp[0][1] = ay; rp[n - 1][0] = bx; rp[n - 1][1] = by;
+      for (let k = 0; k < 6; k++) for (let i = 0; i < n - 1; i++) { const p0 = rp[i], p1 = rp[i + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], d = Math.hypot(dx, dy) || 1; if (d <= seg) continue; const e = (d - seg) / d * 0.5; if (i > 0) { p0[0] += dx * e; p0[1] += dy * e; } if (i + 1 < n - 1) { p1[0] -= dx * e; p1[1] -= dy * e; } }
+      ctx.globalAlpha = A * sstep(0, 0.4, tin); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(rp[0][0], rp[0][1]); for (let i = 1; i < n - 1; i++) ctx.quadraticCurveTo(rp[i][0], rp[i][1], (rp[i][0] + rp[i + 1][0]) / 2, (rp[i][1] + rp[i + 1][1]) / 2); ctx.lineTo(rp[n - 1][0], rp[n - 1][1]);
+      ctx.strokeStyle = css(hex('#3a3366'), 0.9); ctx.lineWidth = Math.max(2, u * 0.006); ctx.stroke(); ctx.strokeStyle = css(hex('#ffd36e'), 0.9); ctx.lineWidth = Math.max(1, u * 0.0025); ctx.setLineDash([u * 0.012, u * 0.01]); ctx.stroke(); ctx.setLineDash([]);
+      tr.hit = tin > 0.6 ? [x, y + r * 0.8 * sc, r * 2.2 * sc] : null;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(tr.a); ctx.scale(sc, sc);
+      trollSuit(r, t, tr);
+      trollLit(0, 0, r, t, trollDress({ lx: clamp((S.px - x) / W * 4, -1, 1), ly: clamp((S.py - y) / H * 4, -1, 1), jump: tr.hop, noHair: true }, t));
+      trollSpaceHelmet(r, t); ctx.restore(); ctx.globalAlpha = 1;
+      if (tr.jet > 0.2 && R() < dt * 30) dr.fx.push({ x: bx + rr(-3, 3), y: by + rr(-3, 3), vx: Math.sin(tr.a) * -60 + rr(-30, 30), vy: Math.cos(tr.a) * 60 + rr(-30, 30), life: 1, dl: 0.6, s: r * rr(0.25, 0.5), k: 1, c: DRPAL.star, a: 0 });
+    }
+    function trollJet(tr) { const a = R() * 6.283; tr.vx += Math.cos(a) * S.u * 0.9; tr.vy += Math.sin(a) * S.u * 0.9; tr.va += (R() < 0.5 ? -1 : 1) * 7; tr.hop = 1; snd('thrust', tr.x / S.W * 2 - 1); snd('giggle', tr.x / S.W * 2 - 1); }
+    // ---------- physics: zero g, soft bumps, a weak dream-gravity back home ----------
+    function driftPhys(dr, q, t, dt) {
+      const W = S.W, H = S.H, u = S.u, B = dr.b, g = B[6], O = sstep(0.64, 0.74, q), F = sstep(0.86, 0.97, q);
+      // your cursor is a current: moving it through space pushes things along
+      const pm = S.px > -999 ? [S.px, S.py] : null;
+      if (pm && dr.pm) { dr.pv[0] = mix(dr.pv[0], (pm[0] - dr.pm[0]) / dt, Math.min(1, dt * 10)); dr.pv[1] = mix(dr.pv[1], (pm[1] - dr.pm[1]) / dt, Math.min(1, dt * 10)); } else dr.pv[0] = dr.pv[1] = 0;
+      dr.pm = pm;
+      const gv = [mix(g.x, g.visor ? g.visor[0] : g.x, F), mix(g.y, g.visor ? g.visor[1] : g.y, F)]; let n = 0;
+      for (const b of B) {
+        if (b.held) { b.vx = b.vy = 0; continue; }
+        let tx = b.hx * W + Math.sin(t * 0.13 + b.ph) * W * 0.025, ty = b.hy * H + Math.cos(t * 0.11 + b.ph * 1.3) * H * 0.03, ks = 0.22;
+        if (b !== g && O > 0) { const an = (n / 10) * 6.283 + t * 0.09, rr0 = mix(1, 0.04, F); tx = mix(tx, gv[0] + Math.cos(an) * W * 0.38 * rr0, O); ty = mix(ty, gv[1] + Math.sin(an) * H * 0.36 * rr0, O); ks = mix(0.22, 1.4 + F * 3, O); }
+        if (b !== g) n++;
+        if (b === g) { tx = mix(tx, W * 0.5, O); ty = mix(ty, H * 0.5, O); }
+        b.vx += ((tx - b.x) * ks - b.vx * 0.12) * dt; b.vy += ((ty - b.y) * ks - b.vy * 0.12) * dt;
+        if (pm) { const dx = b.x - pm[0], dy = b.y - pm[1], d = Math.hypot(dx, dy), R0 = b.r + u * 0.12; if (d < R0) { const f = (1 - d / R0) * Math.min(1, dt * 2.2) * (b === g ? 0.25 : 0.7); b.vx += clamp(dr.pv[0], -2500, 2500) * f; b.vy += clamp(dr.pv[1], -2500, 2500) * f; } }
+        if (b.thrust > 0) { b.thrust -= dt; const na = b.a - 1.03; b.vx += Math.cos(na) * u * 1.5 * dt; b.vy += Math.sin(na) * u * 1.5 * dt; b.va += Math.sin(t * 3) * dt * 0.6;
+          if (R() < dt * 60) { const tx0 = b.x - Math.cos(na) * b.h * 0.42, ty0 = b.y - Math.sin(na) * b.h * 0.42; dr.fx.push({ x: tx0, y: ty0, vx: -Math.cos(na) * 220 + rr(-40, 40), vy: -Math.sin(na) * 220 + rr(-40, 40), life: 1, dl: rr(0.5, 0.9), s: b.h * rr(0.05, 0.1), k: R() < 0.5 ? 2 : 1, c: pick([DRPAL.peach, DRPAL.glow, DRPAL.star]), a: 0 }); } }
+        const sp = Math.hypot(b.vx, b.vy), lim = u * 3; if (sp > lim) { b.vx *= lim / sp; b.vy *= lim / sp; }
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.va += (-(b.a - (b.kind === 'girl' ? 0.04 * Math.sin(t * 0.3) : 0)) * (b.kind === 'girl' ? 0.6 : 0.05) - b.va * 0.06) * dt; if (O > 0 && b !== g) b.va += (0.2 + F * 2.5 - b.va) * O * dt * 0.5;
+        b.a += b.va * dt * (reduce ? 0.4 : 1);
+        const m0 = b.r * 0.45; if (O < 0.5) {
+          if (b.x < m0) { b.x = m0; b.vx = Math.abs(b.vx) * 0.7; drBump(b, 0, Math.abs(b.vx)); } else if (b.x > W - m0) { b.x = W - m0; b.vx = -Math.abs(b.vx) * 0.7; drBump(b, Math.PI, Math.abs(b.vx)); }
+          if (b.y < m0) { b.y = m0; b.vy = Math.abs(b.vy) * 0.7; drBump(b, Math.PI / 2, Math.abs(b.vy)); } else if (b.y > H - m0) { b.y = H - m0; b.vy = -Math.abs(b.vy) * 0.7; drBump(b, -Math.PI / 2, Math.abs(b.vy)); } }
+        b.jv += (-b.j * 90 - b.jv * 7) * dt; b.j += b.jv * dt; b.swim = Math.max(0, b.swim - dt * 0.5); b.wave = Math.max(0, b.wave - dt * 0.7);
+        b.trail.push([b.x, b.y, b.a]); if (b.trail.length > 7) b.trail.shift();
+      }
+      // soft collisions between things at about the same depth (the held one is an immovable hand)
+      if (O < 0.6) for (let i = 0; i < B.length; i++) for (let k = i + 1; k < B.length; k++) {
+        const a = B[i], b = B[k]; if (Math.abs(a.z - b.z) > 0.16) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, md = a.r + b.r; if (d >= md) continue;
+        const nx = dx / d, ny = dy / d, ov = md - d, ma = a.held ? 1e9 : a.m, mb = b.held ? 1e9 : b.m, sm = ma + mb;
+        if (!a.held) { a.x -= nx * ov * mb / sm; a.y -= ny * ov * mb / sm; } if (!b.held) { b.x += nx * ov * ma / sm; b.y += ny * ov * ma / sm; }
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv >= 0) continue;
+        const jj = -(1.75 * rv) / (1 / ma + 1 / mb); if (!a.held) { a.vx -= jj * nx / ma; a.vy -= jj * ny / ma; a.va -= rv * 0.002; } if (!b.held) { b.vx += jj * nx / mb; b.vy += jj * ny / mb; b.va += rv * 0.002; }
+        const an = Math.atan2(ny, nx); drBump(a, an, -rv * 0.6); drBump(b, an + Math.PI, -rv * 0.6);
+        if (-rv > u * 0.12 && t - dr.tonk > 0.12) { dr.tonk = t; drNote(Math.min(a.note, b.note), (a.x + b.x) / W - 1, clamp(-rv / (u * 1.2), 0.25, 1)); drFx((a.x + b.x) / 2 + nx * (a.r - b.r) / 2, (a.y + b.y) / 2, 8, 0, 160); }
+      }
+    }
+    function drBump(b, an, v) { if (v < 20) return; const k = clamp(v / (S.u * 2), 0, 0.22); if (k > Math.abs(b.j)) { b.jn = an; b.jv -= k * 14; } if (b.kind === 'girl') b.swim = Math.min(1, b.swim + k * 4); }
+    // ---------- drawing ----------
+    function driftBack(dr, q, t, dt, vr) {
+      const W = S.W, H = S.H, u = S.u;
+      const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, css(lc(DRPAL.top, [4, 3, 12], vr))); sg.addColorStop(0.55, css(lc(DRPAL.mid, [10, 6, 28], vr))); sg.addColorStop(1, css(lc(DRPAL.low, [24, 10, 44], vr)));
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); root.style.background = css(DRPAL.mid);
+      // nebulae: big slow clouds of light
+      ctx.globalCompositeOperation = 'lighter';
+      const NB = [[0.2, 0.3, DRPAL.vio, 0.55], [0.78, 0.22, DRPAL.glow, 0.45], [0.6, 0.78, DRPAL.teal, 0.4], [0.15, 0.85, DRPAL.peach, 0.35], [0.5, 0.5, DRPAL.glow, 0.3]];
+      for (let i = 0; i < NB.length; i++) { const nb = NB[i], x = (nb[0] + 0.06 * Math.sin(t * 0.03 + i * 2)) * W - S.mx * 14 * (i % 2 ? 1 : -1), y = (nb[1] + 0.05 * Math.cos(t * 0.025 + i)) * H - S.my * 10, rad = u * (0.45 + 0.12 * Math.sin(t * 0.05 + i)) * nb[3] * 2;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, css(nb[2], 0.2 * (1 - vr * 0.7))); g.addColorStop(1, css(nb[2], 0)); ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+      // stars in three depths, sliding with the scroll and the cursor
+      dr.flow = (dr.flow || 0) + dt * (0.004 + clamp(S.sv, -1, 1) * 0.12);
+      for (const st of dr.stars) { const x = wrap01(st.x - S.mx * 0.01 * st.z) * W, y = wrap01(st.y - dr.flow * st.z - S.my * 0.01 * st.z) * H, tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (0.6 + st.z) + st.ph)), L = Math.abs(S.sv) * 40 * st.z;
+        ctx.fillStyle = css(vr > 0.5 ? DRPAL.holo : st.c, tw * (0.5 + st.z * 0.6)); if (L > 1.5) ctx.fillRect(x, y - (S.sv > 0 ? 0 : L), st.r, L + st.r); else ctx.fillRect(x, y, st.r, st.r); }
+      ctx.globalCompositeOperation = 'source-over';
+      // a far, slow traffic of tiny copies: depth without blur
+      if (DR.ok && vr < 0.95) for (const f of dr.far) { f.x = wrap01(f.x + f.v * dt); f.a += f.va * dt; const r = DR_R[f.i], s = dr.k / 0.75 * f.s * 2.2, x = f.x * W - S.mx * 30 * f.z, y = f.y * H - S.my * 20 * f.z;
+        ctx.save(); ctx.globalAlpha = 0.32 * (1 - vr); ctx.translate(x, y); ctx.rotate(f.a); ctx.drawImage(DR.img, r[0], r[1], r[2], r[3], -r[2] * s / 2, -r[3] * s / 2, r[2] * s, r[3] * s); ctx.restore(); }
+      // a calm comet now and then
+      if (!dr.comet && R() < dt * 0.08) dr.comet = { x: rr(0.1, 0.9) * W, y: -20, vx: rr(-1, 1) * u * 0.25, vy: u * rr(0.25, 0.4), life: 1 };
+      const cm = dr.comet; if (cm) { cm.x += cm.vx * dt; cm.y += cm.vy * dt; cm.life -= dt * 0.25; if (cm.life <= 0 || cm.y > H + 40) dr.comet = null; else {
+        ctx.globalCompositeOperation = 'lighter'; const L = 0.5, g = ctx.createLinearGradient(cm.x, cm.y, cm.x - cm.vx * L, cm.y - cm.vy * L); g.addColorStop(0, css(DRPAL.star, 0.8 * cm.life)); g.addColorStop(1, css(DRPAL.glow, 0));
+        ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.5, u * 0.004); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cm.x, cm.y); ctx.lineTo(cm.x - cm.vx * L, cm.y - cm.vy * L); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; } }
+      // the goggles' world: a neon grid floor and ceiling rushing past
+      if (vr > 0.01) {
+        const hz = H * 0.5, sp = (t * 0.6) % 1; ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.2;
+        for (const side of [1, -1]) { for (let i = 0; i < 14; i++) { const z = (i + 1 - sp) / 14, yy = hz + side * Math.pow(z, 2.2) * H * 0.5; ctx.strokeStyle = css(side > 0 ? DRPAL.holo2 : DRPAL.holo, vr * 0.5 * z); ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke(); }
+          for (let i = -12; i <= 12; i++) { ctx.strokeStyle = css(side > 0 ? DRPAL.holo2 : DRPAL.holo, vr * 0.32); ctx.beginPath(); ctx.moveTo(W / 2 + i * W * 0.012, hz); ctx.lineTo(W / 2 + i * W * 0.22, hz + side * H * 0.5); ctx.stroke(); } }
+        const hg = ctx.createLinearGradient(0, hz - H * 0.08, 0, hz + H * 0.08); hg.addColorStop(0, 'rgba(0,0,0,0)'); hg.addColorStop(0.5, css(DRPAL.holo, 0.35 * vr)); hg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = hg; ctx.fillRect(0, hz - H * 0.08, W, H * 0.16);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    function driftBody(dr, b, q, t, vr, M) {
+      const r = DR_R[b.i], W = S.W, H = S.H, n = DR_R.length;
+      // arrival: everything flies out of the white light towards you, one by one
+      const e = sstep(0.01 + b.i * 0.0055, 0.085 + b.i * 0.0055, q), eb = e < 1 ? backOut(e) : 1, F = sstep(0.86, 0.97, q), O = sstep(0.64, 0.74, q), gv = dr.b[6].visor || [W / 2, H / 2];
+      if (e <= 0) return;
+      let x = mix(W * 0.5, b.x, eb) - S.mx * 18 * (b.z - 0.95) * 4, y = mix(H * 0.5, b.y, eb) - S.my * 12 * (b.z - 0.95) * 4, s = b.s * mix(0.06, 1, eb);
+      if (b.kind !== 'girl') s *= (1 - F * 0.88) * (1 - O * 0.12); else s *= (1 - O * 0.3) * (1 + F * 0.25);
+      if (b.kind !== 'girl' && F > 0) { x = mix(x, gv[0], F * F * 0.9); y = mix(y, gv[1], F * F * 0.9); }
+      const jx = 1 + b.j, jy = 1 - b.j * 0.8, ca = Math.cos(b.jn), sa = Math.sin(b.jn);
+      // world matrix: translate, then squash along the last bump's axis, then the body's own spin
+      const m = [ca * ca * jx + sa * sa * jy, ca * sa * (jx - jy), ca * sa * (jx - jy), sa * sa * jx + ca * ca * jy];
+      const co = Math.cos(b.a), si = Math.sin(b.a), A2 = [m[0] * co + m[2] * si, m[1] * co + m[3] * si, -m[0] * si + m[2] * co, -m[1] * si + m[3] * co];
+      const mat = [A2[0] * s, A2[1] * s, A2[2] * s, A2[3] * s]; mat.push(x - (mat[0] * r[2] + mat[2] * r[3]) / 2, y - (mat[1] * r[2] + mat[3] * r[3]) / 2);
+      b.dx = x; b.dy = y; b.ds = s; b.mat = mat;
+      ctx.globalAlpha = sstep(0, 0.35, e);
+      // motion ghosts when something is really flying
+      const spd = Math.hypot(b.vx, b.vy); if (spd > S.u * 0.9 && !reduce && b.trail.length > 4) { const tr0 = b.trail[0]; ctx.save(); ctx.globalAlpha *= 0.16; ctx.transform(mat[0], mat[1], mat[2], mat[3], mat[4] + (tr0[0] - b.x) * 0.6, mat[5] + (tr0[1] - b.y) * 0.6); ctx.drawImage(DR.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); ctx.restore(); }
+      if (b.kind === 'girl') {
+        const B = drBones(t, b); drGirl(b, B, mat);
+        const toW = (p) => [mat[0] * p[0] + mat[2] * p[1] + mat[4], mat[1] * p[0] + mat[3] * p[1] + mat[5]];
+        b.visor = toW(drSkin(215, 118, B)); b.tip = toW(drSkin(462, 14, B));
+        b.look = mix(b.look, S.px > -999 ? clamp(Math.atan2(S.py - b.visor[1], S.px - b.visor[0]) * 0.08 - 0.03, -0.16, 0.16) : 0, 0.04);
+        // the goggles glow; brighter when they show you their world, blinding at the end
+        const vg = Math.max(vr, F), gr = s * (60 + 900 * F * F) + s * 40 * vg;
+        ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(b.visor[0], b.visor[1], 0, b.visor[0], b.visor[1], gr); gg.addColorStop(0, css(lc(DRPAL.holo, DRPAL.star, F), 0.25 + 0.6 * vg)); gg.addColorStop(1, css(DRPAL.holo, 0)); ctx.fillStyle = gg; ctx.fillRect(b.visor[0] - gr, b.visor[1] - gr, gr * 2, gr * 2);
+        ctx.globalCompositeOperation = 'source-over';
+        if (R() < 0.06 && e >= 1) drFx(b.tip[0], b.tip[1], 1, 0, 30);
+      } else {
+        ctx.save(); ctx.transform(mat[0], mat[1], mat[2], mat[3], mat[4], mat[5]);
+        const a0 = ctx.globalAlpha; if (vr < 0.98) { ctx.globalAlpha = a0 * (1 - vr * 0.85); ctx.drawImage(DR.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); }
+        if (vr > 0.02) { const h = DR.holo[b.i], off = (3 + 5 * Math.abs(Math.sin(t * 7 + b.ph))) / Math.max(0.2, s); ctx.globalAlpha = a0 * vr * 0.85; ctx.drawImage(h, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * vr * 0.22; ctx.drawImage(h, -off, 0); ctx.drawImage(h, off, 0); ctx.globalCompositeOperation = 'source-over'; }
+        ctx.restore();
+      }
+      if (b.kind === 'sat' && !reduce) { const bl = Math.sin(t * 2.4 + b.ph) > 0.7 ? 1 : 0; if (bl) { ctx.globalCompositeOperation = 'lighter'; const p0 = [mat[0] * r[2] * 0.42 + mat[2] * r[3] * 0.36 + mat[4], mat[1] * r[2] * 0.42 + mat[3] * r[3] * 0.36 + mat[5]], rg = ctx.createRadialGradient(p0[0], p0[1], 0, p0[0], p0[1], S.u * 0.03); rg.addColorStop(0, css(DRPAL.glow, 0.9)); rg.addColorStop(1, css(DRPAL.glow, 0)); ctx.fillStyle = rg; ctx.fillRect(p0[0] - S.u * 0.03, p0[1] - S.u * 0.03, S.u * 0.06, S.u * 0.06); ctx.globalCompositeOperation = 'source-over'; } }
+      ctx.globalAlpha = 1;
+    }
+    function drawDrift(A, q, t, dt) {
+      const W = S.W, H = S.H, d = S.dpr, u = S.u, dr = W0.dr;
+      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      driftLoad(); driftLayout(dr);
+      const vt = t - dr.vrT, vw = vt < 5.5 ? 1 : 0; dr.vr += (vw - dr.vr) * Math.min(1, dt * (vw ? 2.2 : 1.4)); const vr = dr.vr < 0.004 ? 0 : dr.vr;
+      driftBack(dr, q, t, dt, vr);
+      if (!DR.ok) { if (q < 0.06) { ctx.fillStyle = css([255, 250, 240], Math.pow(1 - sstep(0, 0.06, q), 2)); ctx.fillRect(0, 0, W, H); } return; }
+      driftPhys(dr, q, t, dt);
+      const O = sstep(0.64, 0.74, q), F = sstep(0.86, 0.97, q), B = dr.b, g = B[6], order = B.slice().sort((a, b) => a.z - b.z);
+      // constellation: when everything circles her, starlight strings them together
+      const cl = O * (1 - F) * sstep(0, 1, A); if (cl > 0.01) { const ring = B.filter((b) => b !== g && b.dx != null).sort((a, b) => Math.atan2(a.dy - g.dy, a.dx - g.dx) - Math.atan2(b.dy - g.dy, b.dx - g.dx));
+        ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; ctx.strokeStyle = css(lc(DRPAL.teal, DRPAL.glow, i / ring.length), 0.35 * cl); ctx.lineWidth = Math.max(1, u * 0.003); ctx.beginPath(); ctx.moveTo(a.dx, a.dy); ctx.lineTo(b.dx, b.dy); ctx.stroke();
+          const k = (t * 0.35 + i * 0.37) % 1, px = mix(a.dx, b.dx, k), py = mix(a.dy, b.dy, k), rg = ctx.createRadialGradient(px, py, 0, px, py, u * 0.02); rg.addColorStop(0, css(DRPAL.star, 0.9 * cl)); rg.addColorStop(1, css(DRPAL.star, 0)); ctx.fillStyle = rg; ctx.fillRect(px - u * 0.02, py - u * 0.02, u * 0.04, u * 0.04);
+          ctx.strokeStyle = css(DRPAL.star, 0.18 * cl); ctx.beginPath(); ctx.moveTo(a.dx, a.dy); ctx.lineTo(g.visor ? g.visor[0] : g.dx, g.visor ? g.visor[1] : g.dy); ctx.stroke(); }
+        ctx.globalCompositeOperation = 'source-over'; }
+      let trollDone = false;
+      for (const b of order) { if (!trollDone && b.z > 0.97) { driftTroll(dr, q, t, dt, A); trollDone = true; } driftBody(dr, b, q, t, vr); }
+      if (!trollDone) driftTroll(dr, q, t, dt, A);
+      // the girl's fingertip: touch it with yours
+      if (g.tip && S.px > -999 && Math.hypot(S.px - g.tip[0], S.py - g.tip[1]) < u * 0.035 && t - dr.touch > 1.6) { dr.touch = t; g.wave = 1; drFx(g.tip[0], g.tip[1], 26, 0, 260); snd('chime'); snd('sparkle', g.tip[0] / W * 2 - 1); }
+      // near motes: big soft bokeh in front of everything
+      ctx.globalCompositeOperation = 'lighter';
+      for (const m of dr.motes) { const x = wrap01(m.x + Math.sin(t * 0.05 + m.ph) * 0.03 - S.mx * 0.03 * m.z) * W, y = wrap01(m.y - (dr.flow || 0) * m.z * 2 + Math.cos(t * 0.04 + m.ph) * 0.03 - S.my * 0.03 * m.z) * H, rg = ctx.createRadialGradient(x, y, 0, x, y, m.r * m.z);
+        rg.addColorStop(0, css(vr > 0.5 ? DRPAL.holo : m.c, 0.1 * A)); rg.addColorStop(0.6, css(vr > 0.5 ? DRPAL.holo : m.c, 0.05 * A)); rg.addColorStop(1, css(m.c, 0)); ctx.fillStyle = rg; ctx.fillRect(x - m.r * m.z, y - m.r * m.z, m.r * m.z * 2, m.r * m.z * 2); }
+      // sparkles, smoke, flame and radar rings
+      for (let i = dr.fx.length - 1; i >= 0; i--) { const p0 = dr.fx[i]; p0.vx *= Math.pow(0.4, dt); p0.vy *= Math.pow(0.4, dt); p0.x += p0.vx * dt; p0.y += p0.vy * dt; p0.life -= dt * p0.dl; if (p0.life <= 0) { swapPop(dr.fx, i); continue; }
+        if (p0.k === 0) { const z = p0.s * (0.6 + p0.life), al = p0.life; ctx.fillStyle = css(p0.c, al); ctx.beginPath(); ctx.moveTo(p0.x, p0.y - z * 2); ctx.quadraticCurveTo(p0.x, p0.y, p0.x + z * 2, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, p0.x, p0.y + z * 2); ctx.quadraticCurveTo(p0.x, p0.y, p0.x - z * 2, p0.y); ctx.quadraticCurveTo(p0.x, p0.y, p0.x, p0.y - z * 2); ctx.fill(); }
+        else { const z = p0.s * (p0.k === 1 ? 2 - p0.life : 0.5 + p0.life), rg = ctx.createRadialGradient(p0.x, p0.y, 0, p0.x, p0.y, z); rg.addColorStop(0, css(p0.c, (p0.k === 1 ? 0.18 : 0.6) * p0.life)); rg.addColorStop(1, css(p0.c, 0)); ctx.fillStyle = rg; ctx.fillRect(p0.x - z, p0.y - z, z * 2, z * 2); } }
+      ctx.lineWidth = Math.max(1.5, u * 0.003);
+      for (let i = dr.rings.length - 1; i >= 0; i--) { const rg = dr.rings[i]; rg.r += rg.v * dt; rg.v *= Math.pow(0.35, dt); rg.life -= dt * 0.7; if (rg.life <= 0) { swapPop(dr.rings, i); continue; } ctx.strokeStyle = css(rg.c || DRPAL.teal, 0.5 * rg.life); ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, 6.283); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over';
+      // a scanline shimmer over the goggles' view
+      if (vr > 0.02) { ctx.fillStyle = css([0, 0, 0], 0.18 * vr); for (let y = (t * 40) % 4; y < H; y += 4) ctx.fillRect(0, y, W, 1); if (R() < 0.08) { const y = R() * H, hh = rr(4, 30); ctx.drawImage(cv, 0, y * d, cv.width, hh * d, rr(-12, 12), y, W, hh); } }
+      // white light at both ends: the multiverse's seed of light opens into space, her goggles fold it shut again
+      if (q < 0.06) { ctx.fillStyle = css([255, 250, 240], Math.pow(1 - sstep(0, 0.06, q), 2)); ctx.fillRect(0, 0, W, H); }
+      if (q > 0.93) { ctx.fillStyle = css([255, 250, 240], Math.pow(sstep(0.93, 0.995, q), 1.6)); ctx.fillRect(0, 0, W, H); }
+      dr.last = q;
+    }
+    // is this point on her? undo her world matrix and look up the painted mesh cells
+    function drOnGirl(b, pt) {
+      const M = b.mat, r = DR_R[6]; if (!M) return false; const det = M[0] * M[3] - M[1] * M[2]; if (!det) return false;
+      const px = pt[0] - M[4], py = pt[1] - M[5], sx = (M[3] * px - M[2] * py) / det, sy = (-M[1] * px + M[0] * py) / det;
+      if (sx < 0 || sy < 0 || sx >= r[2] || sy >= r[3]) return false; if (!DR.cells) return true;
+      return !!DR.cells[Math.min(DRM.ny - 1, (sy / (r[3] / DRM.ny)) | 0) * DRM.nx + Math.min(DRM.nx - 1, (sx / (r[2] / DRM.nx)) | 0)];
+    }
+    function driftGrab(pt, peek) {
+      const dr = W0.dr; if (!dr || !dr.b || !DR.ok) return false; const q = clamp((S.P - 11.15) / 1.75, 0, 1); if (q > 0.86) return false;
+      let best = null;
+      const tr = dr.tr; if (tr && tr.hit && Math.hypot(pt[0] - tr.hit[0], pt[1] - tr.hit[1]) < tr.hit[2]) best = tr;
+      if (!best) { let bz = -1; for (const b of dr.b) { if (b.dx == null || !(b.kind === 'girl' ? drOnGirl(b, pt) : Math.hypot(pt[0] - b.dx, pt[1] - b.dy) < b.r * (b.ds / b.s))) continue; if (b.z > bz) { bz = b.z; best = b; } } }
+      if (!best) return false; if (peek) return true;
+      const o = best; o.held = true; o.vx = o.vy = 0;
+      S.drag = { k: 'drift', o, ox: o.x - pt[0], oy: o.y - pt[1], vx: 0, vy: 0, t: performance.now(), mv: 0, pos: () => [o.x, o.y], set: (x, y) => { o.x = x; o.y = y; },
+        release: (D) => { o.held = false; if (D.mv < 8) { driftTap(o, pt); return; } o.vx = clamp(D.vx, -3000, 3000) * 0.85; o.vy = clamp(D.vy, -3000, 3000) * 0.85; if (o.va != null) o.va += clamp(D.vx * 0.0015, -4, 4); if (o.swim != null && o.kind === 'girl') o.swim = 1;
+          if (Math.hypot(D.vx, D.vy) > 900) snd('whoosh'); } };
+      if (o === tr) snd('giggle', pt[0] / S.W * 2 - 1); else drNote(o.note, pt[0] / S.W * 2 - 1, 0.5);
+      return true;
+    }
+    function driftTap(o, pt) {
+      const dr = W0.dr, W = S.W, pan = pt[0] / W * 2 - 1, u = S.u;
+      if (o === dr.tr) { trollJet(o); drFx(pt[0], pt[1], 20, 0, 240); return; }
+      o.jv -= 2.4; o.jn = Math.atan2(o.y - pt[1], o.x - pt[0]);
+      if (o.kind === 'girl') { if (S.t - dr.vrT < 5.5) dr.vrT = -99; else { dr.vrT = S.t; snd('vr'); } o.swim = 1; o.wave = 1; drFx(o.visor ? o.visor[0] : pt[0], o.visor ? o.visor[1] : pt[1], 30, 0, 300, [DRPAL.holo, DRPAL.holo2, DRPAL.star]); return; }
+      if (o.kind === 'rocket') { o.thrust = 1.8; snd('thrust', pan); shake(2); return; }
+      if (o.kind === 'sat') { for (let i = 0; i < 3; i++) setTimeout(() => { dr.rings.push({ x: o.x, y: o.y, r: o.r * 0.3, v: u * 0.9, life: 1, c: DRPAL.teal }); }, i * 260); snd('ping', pan); return; }
+      const a = Math.atan2(o.y - pt[1], o.x - pt[0]); o.vx += Math.cos(a) * u * 0.5; o.vy += Math.sin(a) * u * 0.5; o.va += (R() < 0.5 ? -1 : 1) * (o.kind === 'cube' ? 3 : 1.4);
+      if (o.kind === 'saturn') { o.va += 1.5; dr.rings.push({ x: o.x, y: o.y, r: o.r, v: u * 0.5, life: 1, c: DRPAL.glow }); snd('chime'); }
+      drNote(o.note, pan, 1); drFx(pt[0], pt[1], o.kind === 'ball' ? 22 : 14, 0, 260, o.kind === 'ball' ? [DRPAL.glow, DRPAL.peach, DRPAL.star] : null);
+    }
+    function driftClick(x, y) {
+      const dr = W0.dr; if (!dr || !dr.b) return; const u = S.u, pan = x / S.W * 2 - 1;
+      // a pulse of space: a ring of light that nudges everything it reaches and plays a note for its height
+      dr.rings.push({ x, y, r: 4, v: u * 1.6, life: 1, c: DRPAL.star });
+      for (const b of dr.b) { if (b.held) continue; const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1, R0 = u * 0.55; if (d < R0) { const f = (1 - d / R0) * u * 0.7 * (b.kind === 'girl' ? 0.3 : 1); b.vx += dx / d * f; b.vy += dy / d * f; b.va += rr(-0.6, 0.6); if (b.kind === 'girl') b.swim = 1; } }
+      const tr = dr.tr; if (tr && tr.hit) { const dx = tr.x - x, dy = tr.y - y, d = Math.hypot(dx, dy) || 1; if (d < u * 0.5) { tr.vx += dx / d * u * 0.5; tr.vy += dy / d * u * 0.5; tr.va += rr(-2, 2); } }
+      drNote(Math.round((1 - y / S.H) * 9) + 3, pan, 0.9); drFx(x, y, 10, 0, 140);
     }
 
     // ---------- loop ----------
@@ -3327,8 +3706,9 @@ class Component extends DCLogic {
       chaosStep(t, dt);
       if (S.gl > 0.04 && ((P > 5.2 && P < 7.3) || (S.chaos && S.cx.glitch))) glitchPass(S.gl);
       if (BA > 0) drawBlood(BA, S.bq, t, dt); else if (W0.bl && W0.bl.last >= 0 && S.bq < 0) { W0.bl.last = -1; blx.clearRect(0, 0, bloodC.width, bloodC.height); }
-      const a8 = sstep(7.8, 7.95, P), q8 = clamp((P - 7.8) / 1.6, 0, 1), a9 = sstep(9.32, 9.5, P), q9 = clamp((P - 9.4) / 1.75, 0, 1), a11 = sstep(11.1, 11.16, P), q11 = clamp((P - 11.15) / 2, 0, 1);
-      if (P > 10.6 && P < 11.15) bloomLoad();
+      const a8 = sstep(7.8, 7.95, P), q8 = clamp((P - 7.8) / 1.6, 0, 1), a9 = sstep(9.32, 9.5, P), q9 = clamp((P - 9.4) / 1.75, 0, 1), aD = sstep(11.1, 11.16, P), qD = clamp((P - 11.15) / 1.75, 0, 1), a11 = sstep(12.85, 12.91, P), q11 = clamp((P - 12.9) / 2, 0, 1);
+      if (P > 12.35 && P < 12.9) bloomLoad();
+      if (P > 10.4 && P < 11.2) driftLoad();
       if (P > 8.6 && P < 9.4) { mvLoad(); mvStep(1); } // build the multiverse quietly while the horses play
       S.rwd += ((S.sv < -0.04 ? -1 : 1) - S.rwd) * Math.min(1, dt * 6);
       if (P < 6.95 && W0.wakeDirty) { wkx.clearRect(0, 0, wake.width, wake.height); W0.wakeDirty = false; }
@@ -3336,14 +3716,15 @@ class Component extends DCLogic {
       if (S.kid && P >= KB0 - 0.01 && a8 < 1) drawWoods(1, (KC - 2.3) / 1.25, t, dt, E); // kids: the woods melt straight into Prism
       let bdir = 1; if (P > 6.9 && P < 8.3 && !S.kid) { W0.wakeDirty = true; bdir = drawWings(P, t, dt, a8) || 1; }
       if (a8 > 0 && a9 < 1) { if (q8 > 0.8 && q8 < 0.97 && t - W0.run > 7) { W0.run = t; snd('gallop'); } drawPrism(a8, q8, t, dt, E); }
-      if (a9 > 0 && a11 < 1) { if (a9 < 1) mvShatter(a9, q9, t, dt); else drawMulti(q9, t, dt); }
+      if (a9 > 0 && aD < 1) { if (a9 < 1) mvShatter(a9, q9, t, dt); else drawMulti(q9, t, dt); }
+      if (aD > 0 && a11 < 1) drawDrift(aD, qD, t, dt);
       if (a11 > 0) drawBloom(a11, q11, t, dt);
       if (P > 6.9 && P < 8.3 && !S.kid) drawBirdsTop(t, dt, bdir);
       if (S.kid && P > KB0 - 0.01 && P < KB1 + 0.06) kidPortal(sstep(KB0 - 0.01, KB1 + 0.06, P), t);
       if (S.flash > 0) { ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = css(C.cream, S.flash); ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt * 0.8); }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
-      let dk = N; dk = mix(dk, 1, a2); dk = mix(dk, 1, a3); dk = mix(dk, 1 - sstep(0.25, 0.55, q4), a4); dk = mix(dk, 0, a5); dk = mix(dk, 1, a6); dk = mix(dk, 0, sstep(7.25, 7.55, P)); dk = mix(dk, 1, sstep(7.68, 7.8, P) * (1 - a8)); dk = mix(dk, 0, a8); dk = mix(dk, 1, a9); dk = mix(dk, 1 - sstep(0.52, 0.7, q11) * (1 - sstep(0.88, 0.95, q11)), a11); dk = mix(dk, 1, BA);
+      let dk = N; dk = mix(dk, 1, a2); dk = mix(dk, 1, a3); dk = mix(dk, 1 - sstep(0.25, 0.55, q4), a4); dk = mix(dk, 0, a5); dk = mix(dk, 1, a6); dk = mix(dk, 0, sstep(7.25, 7.55, P)); dk = mix(dk, 1, sstep(7.68, 7.8, P) * (1 - a8)); dk = mix(dk, 0, a8); dk = mix(dk, 1, a9); dk = mix(dk, 1, aD); dk = mix(dk, 1 - sstep(0.52, 0.7, q11) * (1 - sstep(0.88, 0.95, q11)), a11); dk = mix(dk, 1, BA);
       S.dk = Math.round(dk * 40) / 40;
       typo(t, E);
       uiStep(P, dt);
@@ -3513,7 +3894,7 @@ class Component extends DCLogic {
       if (e.target.closest && e.target.closest('a,button')) return;
       const q = pos(e); S.px = q[0]; S.py = q[1]; S.down = true; S.ty = q[1]; S.tx = q[0]; S.last = performance.now(); S.ptype = e.pointerType;
       { // grab a figure or a horse; on touch you hold for a moment first, so a quick swipe still scrolls
-        const ci = cAt(S.P), grab = ci === 8 ? mvGrab : ci === 7 ? prismGrab : null;
+        const ci = cAt(S.P), grab = ci === 8 ? mvGrab : ci === 7 ? prismGrab : ci === 11 ? driftGrab : null;
         if (grab && grab(q, true)) { if (e.pointerType === 'touch') { S.pend = { grab, q, t: performance.now() }; return; } grab(q); try { root.setPointerCapture(e.pointerId); } catch (er) {} return; } }
       if (chapterAt(S.P) > 0) { chapterClick(q[0], q[1]); return; }
       if (northClick(q[0], q[1])) return;
@@ -3550,6 +3931,7 @@ class Component extends DCLogic {
       if (e.key === 'Escape' && S.chaos) { e.preventDefault(); orderChaos(); return; }
       const k = e.key, tg = e.target;
       if (tg && (/INPUT|TEXTAREA|SELECT/.test(tg.tagName) || (k === ' ' && tg.closest && tg.closest('button,a')))) return;
+      if (k === 'Enter' && cAt(S.P) === 11 && !(tg && tg.closest && tg.closest('button,a'))) { e.preventDefault(); driftClick(S.W * rr(0.3, 0.7), S.H * rr(0.3, 0.7)); return; }
       if (k === 'Enter' && cAt(S.P) === 10 && !(tg && tg.closest && tg.closest('button,a'))) { e.preventDefault(); bloomClick(S.W * rr(0.3, 0.7), S.H * rr(0.3, 0.7)); return; } // the Bloom answers the keyboard too
       let dv = 0;
       if (k === 'ArrowDown' || k === 'PageDown' || k === ' ') dv = 0.14; else if (k === 'ArrowUp' || k === 'PageUp') dv = -0.14;
