@@ -1,6 +1,6 @@
 # Bloody Brilliant: The Unreal of North
 
-> A free, endless, scroll-driven interactive story in twelve chapters that runs in the web browser. It starts as a pastel Nordic fairy tale, can turn dark through Norse mythology, Ragnarök and a bleeding sky (grown-up mode), moves sideways into a world of rainbow horses and passes through a multiverse of nonsense, floats weightless through The Drift and ends in The Bloom, a celebration of colour, after which the world is reborn and the story starts again. Designed and coded by Lars Sohl, founder of the one-person studio KodeKid (kodekid.app).
+> A free, endless, scroll-driven interactive story in twelve chapters that runs in the web browser. It starts as a pastel Nordic fairy tale, can turn dark through Norse mythology, Ragnarök and a bleeding sky (grown-up mode), moves sideways into a world of winged horses and passes through a multiverse of nonsense, floats weightless through The Drift and ends in The Bloom, a celebration of colour, after which the world is reborn and the story starts again. Designed and coded by Lars Sohl, founder of the one-person studio KodeKid (kodekid.app).
 
 Key facts:
 
@@ -22,7 +22,7 @@ Key facts:
 6. Ragnarök (grown-ups): Yggdrasil, runes, Odin, Huginn and Muninn, Fenrir.
 7. The Bleeding Sky (grown-ups): blood runs down the screen over needle towers, eclipsed planets and monsters from outer space that appear in flashes and glitch to dust; the cursor is a dying flashlight.
 8. The Ink (grown-ups): the eye of Odin opens and follows you.
-9. Prism: Dalí-like rainbow horses on stilts that you can drag and throw, floating islands, rainbow waterfalls.
+9. Prism: a sideways world of hand-drawn winged horses you can drag and throw, a sleeping dragon you can wake, clouds with faces, doodles and a rainbow you can play like a xylophone, a hillside village and a castle in the clouds.
 10. The Multiverse of Nonsense: figures escape a vector drawing, live by their own physics, multiply and fall into parallel universes.
 11. The Drift: a calm chapter without gravity. A girl in VR goggles floats through pastel space with a rocket, Saturn, a satellite, planets, balls and cubes that can be thrown, bump softly and sing a note each; her goggles can show a neon hologram world, and the troll drifts by in a space suit on a tether.
 12. The Bloom: the multiverse folds into a seed of light; Truchet tiles, pink pod creatures and a carnival staircase (three pattern artworks) wake the world back up, turn, blink, play notes and burst into fireworks, until everything blooms into a flower and the world is reborn.
