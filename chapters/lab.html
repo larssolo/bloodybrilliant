@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bloody Brilliant · chapter lab</title>
+<style>
+html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
+.st{position:fixed;inset:0;touch-action:none;cursor:crosshair;overflow:hidden}
+.cv{position:absolute;inset:0;width:100%;height:100%;display:block;filter:contrast(1.04) saturate(.93) blur(.3px)}
+.grain,.paper{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.grain{mix-blend-mode:overlay;opacity:.5}
+.grain::before{content:"";position:absolute;inset:-8px;background-image:var(--grain,none);background-size:256px 256px;animation:gr .42s steps(1) infinite}
+.paper{mix-blend-mode:multiply;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 58%,rgba(20,8,4,.22) 100%)}
+@keyframes gr{0%{transform:translate(0,0)}17%{transform:translate(-3px,2px)}33%{transform:translate(2px,-4px)}50%{transform:translate(-5px,-1px)}67%{transform:translate(4px,3px)}83%{transform:translate(-1px,5px)}}
+.off .cv{filter:none}.off .grain,.off .paper{display:none}
+/* dev strip: this page is a workbench, not the story, so it may carry words */
+.dev{position:fixed;left:12px;bottom:12px;display:flex;gap:6px;align-items:center;font:600 10px/1 system-ui,sans-serif;letter-spacing:.14em;color:#f4eedd;opacity:.55;transition:opacity .2s}
+.dev:hover{opacity:1}
+.dev button{all:unset;cursor:pointer;padding:7px 10px;border:1.5px solid currentColor;border-radius:99px}
+.dev button[aria-pressed=true]{background:#ee5a2c;border-color:#ee5a2c;color:#fff}
+.dev .bar{width:120px;height:3px;background:rgba(244,238,221,.3);border-radius:2px;overflow:hidden}.dev .bar i{display:block;height:100%;width:0;background:#ee5a2c}
+@media (prefers-reduced-motion:reduce){.grain::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="st" id="st">
+  <canvas class="cv" id="cv" role="img" aria-label="Chapter lab"></canvas>
+  <div class="grain"></div><div class="paper"></div>
+</div>
+<div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><div class="bar"><i id="bar"></i></div><span id="read"></span></div>
+<script src="hush.js"></script>
+<script>
+/*
+ * Chapter lab: runs one chapter module on its own, with the film look of the story on top.
+ * Scroll, swipe or use the arrow keys to move through the chapter.
+ *   ?c=hush   which chapter          ?q=0.5   start position (0..1)
+ *   ?seed=7   world seed             ?calm=12 force the seconds of stillness (screenshots, tests)
+ *   ?ui=0     hide the dev strip     ?film=0  raw canvas without grain
+ */
+(function () {
+  const Q = new URLSearchParams(location.search), id = Q.get('c') || 'hush', mod = (window.BB_CHAPTERS || {})[id];
+  const st = document.getElementById('st'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+  if (Q.get('ui') === '0') document.getElementById('dev').style.display = 'none';
+  if (Q.get('film') === '0') st.classList.add('off');
+  { const n = document.createElement('canvas'); n.width = n.height = 256; const x = n.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < 0.5 ? 20 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = (Math.random() * 60) | 0; } x.putImageData(d, 0, 0); st.style.setProperty('--grain', 'url(' + n.toDataURL() + ')'); }
+
+  // a stand-in for trollFig in index.html, same options, so the chapter can be judged with the troll in it
+  const C = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + (a == null ? 1 : a) + ')'; };
+  function troll(g, x, y, r, t, o) {
+    const open = 1 - Math.sin((o.bl || 0) * Math.PI), lx = o.lx || 0, ly = o.ly || 0, jump = o.jump || 0, E = (cx, cy, rx, ry, rot, f) => { g.beginPath(); g.ellipse(cx, cy, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, 6.283); g.fillStyle = f; g.fill(); };
+    g.save(); g.translate(x, y); g.rotate(o.rot || 0);
+    for (const sd of [-1, 1]) E(sd * r * 0.95, -r * 0.15, r * 0.24, r * 0.32, sd * 0.4, C('#5f7a3c'));
+    g.strokeStyle = C('#ee5a2c'); g.lineWidth = r * 0.09; g.lineCap = 'round'; g.beginPath();
+    for (let k = -1; k <= 1; k++) { g.moveTo(k * r * 0.18, -r * 0.92); g.quadraticCurveTo(k * r * 0.4, -r * 1.4, k * r * 0.25 + Math.sin(t * 3 + k) * r * 0.08, -r * 1.55); }
+    g.stroke();
+    E(0, 0, r, r, 0, C('#7f9c55')); E(0, r * 0.2, r * 0.7, r * 0.55, 0, C('#b4cc83'));
+    for (const sd of [-1, 1]) { const ex = sd * r * 0.32, ey = -r * 0.2; E(ex, ey, r * 0.17, r * 0.19 * open + 0.5, 0, C('#f4eedd')); if (open > 0.3) E(ex + lx * r * 0.07, ey + ly * r * 0.07, r * 0.08, r * 0.08, 0, C('#1c2333')); if (jump > 0.1) E(sd * r * 0.55, r * 0.2, r * 0.13, r * 0.08, 0, C('#f2a6b8', jump)); }
+    E(0, r * 0.12, r * 0.27, r * 0.22, 0, C('#f6a47a')); E(-r * 0.08, r * 0.04, r * 0.08, r * 0.05, -0.4, 'rgba(255,255,255,0.55)');
+    g.strokeStyle = C('#1c2333'); g.lineWidth = r * 0.05; g.beginPath(); g.arc(0, r * 0.4, r * 0.22 + jump * r * 0.1, 0.2, Math.PI - 0.2); g.stroke();
+    g.fillStyle = C('#f4eedd'); g.fillRect(r * 0.04, r * 0.58 + jump * r * 0.08, r * 0.08, r * 0.09);
+    g.restore();
+  }
+
+  let ac = null, master = null, soundOn = false;
+  const sndBtn = document.getElementById('snd');
+  sndBtn.addEventListener('click', (e) => { e.stopPropagation(); soundOn = !soundOn; if (soundOn && !ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } if (ac) { master.gain.value = soundOn ? 1 : 0; if (soundOn) ac.resume(); } sndBtn.setAttribute('aria-pressed', soundOn); });
+  sndBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ch = mod ? mod.create({ seed: parseInt(Q.get('seed'), 10) || 1234, reduce, audio: () => (ac && soundOn ? { ac, out: master } : null), troll }) : null;
+  const S = { W: 1, H: 1, q: clamp(parseFloat(Q.get('q')) || 0, 0, 1), qT: 0, px: -9999, py: -9999, tx: 0, ty: 0, last: 0, t: 0, sv: 0, touchY: null };
+  S.qT = S.q;
+  const forced = Q.get('calm') != null ? parseFloat(Q.get('calm')) : null;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function resize() { const d = Math.min(2, window.devicePixelRatio || 1); S.W = st.clientWidth; S.H = st.clientHeight; cv.width = Math.round(S.W * d); cv.height = Math.round(S.H * d); g.setTransform(d, 0, 0, d, 0, 0); }
+  window.addEventListener('resize', resize); resize();
+
+  const LEN = 3200; // px of wheel for one chapter
+  st.addEventListener('wheel', (e) => { e.preventDefault(); S.qT = clamp(S.qT + (e.deltaY + e.deltaX) / LEN, 0, 1); }, { passive: false });
+  st.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { S.px = e.clientX; S.py = e.clientY; } else if (S.touchY != null) { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
+  st.addEventListener('pointerleave', () => { S.px = S.py = -9999; });
+  st.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { S.touchY = e.clientY; S.moved = false; S.downX = e.clientX; S.downY = e.clientY; } else if (ch) ch.down(e.clientX, e.clientY); });
+  st.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { if (ch && Math.hypot(e.clientX - S.downX, e.clientY - S.downY) < 10) ch.down(e.clientX, e.clientY); S.touchY = null; } });
+  window.addEventListener('keydown', (e) => { const k = { ArrowDown: 0.04, ArrowRight: 0.04, PageDown: 0.15, ' ': 0.15, ArrowUp: -0.04, ArrowLeft: -0.04, PageUp: -0.15, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); S.qT = clamp(S.qT + k, 0, 1); } });
+  window.addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; S.tx = clamp(e.gamma / 35, -1, 1); S.ty = clamp((e.beta - 45) / 35, -1, 1); });
+
+  const bar = document.getElementById('bar'), read = document.getElementById('read');
+  function frame(now) {
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000) || 0.016; S.last = now; S.t += dt;
+    const pq = S.q; S.q += (S.qT - S.q) * Math.min(1, dt * 7); S.sv = (S.q - pq) / dt;
+    g.clearRect(0, 0, S.W, S.H);
+    const A = Math.min(1, S.q / 0.05 + 0.0001 + (S.q < 0.001 ? 1 : 0)) * (1 - clamp((S.q - 0.975) / 0.025, 0, 1));
+    const frameSt = { W: S.W, H: S.H, t: S.t, dt, q: S.q, A, px: S.px, py: S.py, sv: S.sv, tx: S.tx, ty: S.ty };
+    if (forced != null) frameSt.calm = forced;
+    if (ch) ch.draw(g, frameSt);
+    bar.style.width = (S.q * 100).toFixed(1) + '%'; read.textContent = (mod ? mod.name.toUpperCase() : 'NO SUCH CHAPTER') + ' · ' + S.q.toFixed(2);
+    requestAnimationFrame(frame);
+  }
+  window.__lab = { S, ch, set(q) { S.q = S.qT = clamp(q, 0, 1); } };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
