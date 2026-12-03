@@ -1,12 +1,13 @@
 /*
  * Bloody Brilliant · chapter module: THE HUSH
  * ---------------------------------------------------------------------------
- * A winter night that is shy. Every other chapter rewards motion; this one rewards none.
- * While you scroll, sweep the cursor, tap or tilt the phone, the clearing stays empty:
- * only ear tips above a snowdrift. Hold still and it dares to come out, one step at a time:
- * the snow stops in mid-air, lights rise, an owl wakes, a hare, a fox, a deer, the troll with a
- * lantern, a moose with flowers in its antlers, the northern lights, and at last the mountain
- * itself opens an eye, because the mountain was a sleeping giant all along.
+ * A walk through a winter wood that is shy. Scrolling carries you sideways through it, from dusk
+ * through the night to dawn: far peaks, a long breathing ridge, the trees and the snowdrifts all
+ * pass at their own speed. But while you move, sweep the cursor, tap or tilt the phone, the wood
+ * looks empty: only ear tips above a snowdrift. Stop anywhere and hold still, and whoever lives
+ * there dares to come out: the snow stops in mid-air, lights rise, an owl wakes and a hare; further
+ * in a fox and a deer at a pond; at the end the troll with a lantern, a moose with flowers in its
+ * antlers, the northern lights, and the ridge opens its eyes, because it was a sleeping giant.
  * Move, and everything bolts. Move slowly, and you can walk right up to them.
  *
  * No text is ever drawn (see CLAUDE.md).
@@ -72,7 +73,7 @@
     const glow = (k, x, y, r, a) => { if (a <= 0.003) return; g.globalCompositeOperation = 'lighter'; al(a); g.drawImage(GLOW[k], x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; al(1); };
 
     // ---------------------------------------------------------------- state
-    const S = { calm: 0, hush: 0, deep: 0, noise: 0, lx: -9999, ly: -9999, pv: 0, pn: 0, ltx: 0, lty: 0, bang: 0, duck: 0, eye: 0, gbl: 0, br: 0, puffT: 0, shootT: 2, chimeT: 0, snd: null, on: false };
+    const S = { calm: 0, hush: 0, deep: 0, noise: 0, lx: -9999, ly: -9999, pv: 0, pn: 0, ltx: 0, lty: 0, bang: 0, duck: 0, eye: 0, gbl: 0, br: 0, puffT: 0, shootT: 2, chimeT: 0, snd: null, on: false, cam: null, cq: 0 };
     const stars = [];
     for (let i = 0; i < 520; i++) {
       const band = i >= 300, x = R(), y = band ? clamp(0.6 - x * 0.52 + (R() - 0.5) * 0.17, 0, 0.66) : R() * 0.66;
@@ -81,8 +82,8 @@
     const flakes = []; for (let i = 0; i < 150; i++) flakes.push({ x: R(), y: R(), z: R(), ph: R() * TAU });
     const motes = []; for (let i = 0; i < 34; i++) motes.push({ ax: R(), ay: 0.6 + R() * 0.3, ph: R() * TAU, sp: 0.3 + R() * 0.7, th: 0.4 + R() * 2.2, x: -1, y: 0, k: i % 3 === 0 ? 'pink' : i % 3 === 1 ? 'cool' : 'warm', pet: i % 3 === 0 });
     const poofs = [], rings = [], ripples = [], shoots = [], sparks = [];
-    const mk = (th, tin, tout) => ({ th, tin, tout, out: 0, want: 0, mv: 0, joy: 0, joyT: 0, trust: 0, bl: 0, open: 1, x: 0, y: 0, r: 1, dir: 1, walk: 0, tw: 0, spin: 0, said: false, pt: 0 });
-    const C = { owl: mk(1.0, 0.9, 0.25), hare: mk(1.6, 0.7, 0.22), fox: mk(2.6, 2.2, 0.5), deer: mk(3.6, 3.0, 0.7), troll: mk(4.6, 1.1, 0.25), moose: mk(6.0, 4.2, 1.5) };
+    const mk = (th, tin, tout) => ({ th, tin, tout, out: 0, want: 0, hx: 0, mv: 0, joy: 0, joyT: 0, trust: 0, bl: 0, open: 1, x: 0, y: 0, r: 1, dir: 1, walk: 0, tw: 0, spin: 0, said: false, pt: 0 });
+    const C = { owl: mk(0.8, 0.9, 0.25), hare: mk(1.5, 0.7, 0.22), fox: mk(1.0, 2.0, 0.5), deer: mk(2.4, 2.8, 0.7), troll: mk(1.0, 1.1, 0.25), moose: mk(2.6, 3.8, 1.5) };
     const ORDER = ['owl', 'hare', 'fox', 'deer', 'troll', 'moose'];
 
     // ---------------------------------------------------------------- sound (optional)
@@ -123,7 +124,8 @@
     const nearY = (x, W, H) => H * 0.868 + Math.sin((x / W) * 4 + 2) * H * 0.018 + Math.sin((x / W) * 9 + 1) * H * 0.008;
     const giantY = (nx, H, gu, br) => {
       const G = (c, w, h) => h * Math.exp(-((nx - c) / w) * ((nx - c) / w));
-      return H * 0.585 - gu * (0.025 + G(0.15, 0.072, 0.175) + G(0.31, 0.075, 0.2 * (1 + 0.1 * br)) + G(0.52, 0.09, 0.185 * (1 - 0.03 * br)) + G(0.72, 0.12, 0.1) + G(0.9, 0.04, 0.125));
+      const ridge = clamp((0.05 - nx) / 0.35, 0, 1) * (0.07 * (0.5 + 0.5 * Math.sin(nx * 5.3 + 1)) + 0.035 * (0.5 + 0.5 * Math.sin(nx * 11.7)));
+      return H * 0.585 - gu * (0.025 + ridge + G(0.15, 0.072, 0.175) + G(0.31, 0.075, 0.2 * (1 + 0.1 * br)) + G(0.52, 0.09, 0.185 * (1 - 0.03 * br)) + G(0.72, 0.12, 0.1) + G(0.9, 0.04, 0.125));
     };
     function layout(W, H) {
       const P = W < H * 0.8, u = Math.min(W, H), cu = P ? W * 1.3 : u, gu = P ? W * 0.95 : Math.min(u, W * 0.62), gz = P ? 0.56 : 1;
@@ -164,14 +166,14 @@
       S.deep += (dT - S.deep) * Math.min(1, dt * (dT > S.deep ? 0.9 : 6));
       // the giant: breathes, and opens its eye last of all
       S.br += dt * (0.75 + S.deep * 0.2);
-      const eT = S.calm > 8 || dawn > 0.5 ? 1 : 0; if (eT && S.eye < 0.02 && !S.giantSaid) { VOICE.giant(); S.giantSaid = true; } if (!eT) S.giantSaid = false;
+      const eT = (S.calm > 5 && S.cq > 0.9) || dawn > 0.5 ? 1 : 0; if (eT && S.eye < 0.02 && !S.giantSaid) { VOICE.giant(); S.giantSaid = true; } if (!eT) S.giantSaid = false;
       S.eye += (eT - S.eye) * Math.min(1, dt * (eT ? 1.1 : 12));
       if (S.gbl > 0) S.gbl = Math.max(0, S.gbl - dt * 5); else if (R() < dt * 0.25) S.gbl = 1;
 
       // each creature has its own patience
       const tap = S.bang > 0.5;
       for (let i = 0; i < ORDER.length; i++) {
-        const k = ORDER[i], c = C[k], want = (S.calm > c.th || dawn > 0.35) && !tap ? 1 : 0, prev = c.out;
+        const k = ORDER[i], c = C[k], seen = c.hx > st.W * 0.03 && c.hx < st.W * 0.97, want = (S.calm > c.th || dawn > 0.35) && seen && !tap ? 1 : 0, prev = c.out;
         if (want !== c.want) { c.want = want; if (want) c.pt = 0; }
         c.out = clamp(c.out + (want ? dt / c.tin : -dt / c.tout), 0, 1);
         c.mv += (clamp(Math.abs(c.out - prev) / dt * c.tin * 1.2, 0, 1) - c.mv) * Math.min(1, dt * 8);
@@ -361,7 +363,18 @@
       if (GA <= 0.003) { S.lx = -9999; S.calm = 0; return; }
       S.on = GA > 0.3;
       const L = layout(W, H), u = L.u, cu = L.cu, gu = L.gu, gz = L.gz, P = L.P;
-      const dawn = sstep(0.84, 0.94, q), dusk = 1 - sstep(0.04, 0.24, q), night = (1 - dusk) * (1 - sstep(0.8, 0.95, q)); S.day = sstep(0.8, 0.95, q);
+      // the walk: scroll carries you sideways through the wood, and eases to a stop where the night ends
+      const KQ = 1 / 0.72, qe = Math.min(q, 0.84) - 0.6, cq = q < 0.6 ? q * KQ : KQ * (0.6 + qe) - (KQ / 0.48) * qe * qe;
+      const D = W * (P ? 3.4 : 2.8), cam = cq * D, oP = cam * 0.2, oM = cam * 0.7, oN = cam, oF = cam * 0.9, gsh = (cam - D) * 0.55;
+      let dc = S.cam == null ? 0 : cam - S.cam; S.cam = cam; S.cq = cq; if (Math.abs(dc) > W * 0.5) dc = 0;
+      const mY = (x) => midY(x + oM, W, H), nY = (x) => nearY(x + oN, W, H), gY = (x, b) => giantY(((x + gsh) / W) * gz, H, gu, b);
+      { // three places along the way: the owl and the hare, the pond, and the end of the night
+        const s1 = 0.7 * D * 0.04 - oM, s2 = 0.7 * D * 0.47 - oM, s3 = 0.7 * D - oM;
+        L.owlX += s1; L.hareX = W * (P ? 0.5 : 0.4) + D * 0.07 - oN; L.foxA += s2; L.foxB += s2; L.deerA += s2; L.deerB += s2; L.pond.x += s2; L.pines = s2; L.mooseA += s3; L.mooseB += s3; L.trollX += D - oN;
+        C.owl.hx = L.owlX; C.hare.hx = L.hareX; C.fox.hx = L.foxB; C.deer.hx = L.deerB; C.troll.hx = L.trollX; C.moose.hx = L.mooseB;
+        for (const p of poofs) p.x -= dc * 0.9; for (const p of sparks) p.x -= dc * 0.9; for (const p of ripples) p.x -= dc * 0.7;
+      }
+      const dawn = sstep(0.87, 0.96, q), dusk = 1 - sstep(0.04, 0.24, q), night = (1 - dusk) * (1 - sstep(0.8, 0.95, q)); S.day = sstep(0.8, 0.95, q);
       update(st, dt, L, dawn);
       const kc = (k) => mixc(mixc(k[0], k[1], 1 - dusk), k[2], sstep(0.8, 0.96, q));
       const has = st.px > -999, hush = S.hush, deep = S.deep;
@@ -376,10 +389,10 @@
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i], a = sv * sstep(s.th - 0.12, s.th + 0.12, hush * 0.6 + deep * 0.5) * (0.55 + 0.45 * Math.sin(t * s.sp + s.ph));
         if (a < 0.02) continue; g.fillStyle = css(s.c < 0.15 ? hex('#ffd9c2') : s.c < 0.3 ? hex('#c9e6ff') : CREAM, a);
-        const r = s.r * (u / 760) * (1 + hush * 0.3); g.fillRect(s.x * W - r, s.y * H - r, r * 2, r * 2);
+        const r = s.r * (u / 760) * (1 + hush * 0.3); g.fillRect(s.x * W * 1.12 - cam * 0.04 - r, s.y * H - r, r * 2, r * 2);
       }
       // moon, and the sun that ends the night
-      const mx = W * (P ? 0.76 : 0.8), my = H * (P ? 0.13 : 0.17), mr = cu * 0.055;
+      const mx = W * ((P ? 0.9 : 0.92) - cq * 0.14), my = H * (P ? 0.13 : 0.17), mr = cu * 0.055;
       glow('cool', mx, my, mr * 4.2, (0.35 + hush * 0.35) * (1 - dawn));
       al(1 - dawn * 0.85); circ(mx, my, mr, css(mixc(hex('#fff3d6'), hex('#fffdf0'), hush))); circ(mx - mr * 0.3, my - mr * 0.2, mr * 0.2, css(hex('#e9dcc0'), 0.5)); circ(mx + mr * 0.25, my + mr * 0.3, mr * 0.13, css(hex('#e9dcc0'), 0.5)); circ(mx + mr * 0.3, my - mr * 0.4, mr * 0.08, css(hex('#e9dcc0'), 0.5)); al(1);
       if (dawn > 0.01) { const sx = W * 0.6, sy = H * (0.62 - dawn * 0.2); glow('warm', sx, sy, cu * 0.7, dawn * 0.9); circ(sx, sy, cu * 0.085, css(hex('#ffe08a'), dawn)); }
@@ -402,20 +415,20 @@
       for (const s of shoots) { const a = Math.sin((s.l / 0.9) * Math.PI) * night; g.strokeStyle = css(CREAM, a); g.lineWidth = u * 0.003; g.lineCap = 'round'; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.09, s.y - s.vy * 0.09); g.stroke(); }
 
       // far peaks, in the colours of chapter I gone to sleep
-      const pk = P ? [[0.3, 0.3, 0.22, 0], [0.62, 0.36, 0.2, 2], [0.95, 0.27, 0.2, 1]] : [[0.3, 0.25, 0.12, 1], [0.44, 0.33, 0.13, 0], [0.62, 0.38, 0.14, 2], [0.8, 0.29, 0.12, 3], [0.97, 0.34, 0.13, 0]];
-      for (const p of pk) { const x = p[0] * W, base = H * 0.6, top = base - p[1] * gu * 1.5, w = p[2] * W * (P ? 1.2 : 1), c = kc(PEAKS[p[3]]); g.beginPath(); g.moveTo(x - w, base); g.lineTo(x, top); g.lineTo(x + w, base); g.closePath(); g.fillStyle = css(c); g.fill(); g.beginPath(); g.moveTo(x - w, base); g.lineTo(x, top); g.lineTo(x - w * 0.12, base); g.closePath(); g.fillStyle = css(mixc(c, WHITE, 0.2)); g.fill(); g.beginPath(); g.moveTo(x - w * 0.24, mix(top, base, 0.24)); g.lineTo(x, top); g.lineTo(x + w * 0.24, mix(top, base, 0.24)); g.lineTo(x + w * 0.08, mix(top, base, 0.19)); g.lineTo(x - w * 0.05, mix(top, base, 0.27)); g.closePath(); g.fillStyle = css(kc(NEAR), 0.9); g.fill(); }
+      const pw = W * (P ? 0.36 : 0.165);
+      for (let i = Math.floor(oP / pw) - 1; i <= Math.floor((oP + W) / pw) + 1; i++) { const p = [0, 0.24 + hash(i * 1.7 + 3) * 0.15, (P ? 0.2 : 0.12) + hash(i * 2.9) * 0.02, ((i % 4) + 4) % 4], x = (i + 0.5 + (hash(i * 5.3) - 0.5) * 0.4) * pw - oP, base = H * 0.6, top = base - p[1] * gu * 1.5, w = p[2] * W * (P ? 1.2 : 1), c = kc(PEAKS[p[3]]); g.beginPath(); g.moveTo(x - w, base); g.lineTo(x, top); g.lineTo(x + w, base); g.closePath(); g.fillStyle = css(c); g.fill(); g.beginPath(); g.moveTo(x - w, base); g.lineTo(x, top); g.lineTo(x - w * 0.12, base); g.closePath(); g.fillStyle = css(mixc(c, WHITE, 0.2)); g.fill(); g.beginPath(); g.moveTo(x - w * 0.24, mix(top, base, 0.24)); g.lineTo(x, top); g.lineTo(x + w * 0.24, mix(top, base, 0.24)); g.lineTo(x + w * 0.08, mix(top, base, 0.19)); g.lineTo(x - w * 0.05, mix(top, base, 0.27)); g.closePath(); g.fillStyle = css(kc(NEAR), 0.9); g.fill(); }
 
       // the giant: a mountain that breathes
       const br = Math.sin(S.br) * (0.12 + 0.88 * hush) * (reduce ? 0.4 : 1), gc = kc(GIANT), gs = kc(GIANT_S);
       g.beginPath(); g.moveTo(0, H);
-      for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, giantY((x / W) * gz, H, gu, br));
+      for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, gY(x, br));
       g.lineTo(W, H); g.closePath(); g.fillStyle = css(gc); g.fill();
       g.strokeStyle = css(gs); g.lineWidth = gu * 0.022; g.lineCap = 'round'; g.beginPath();
-      for (let x = 0; x <= W + 8; x += 8) { const y = giantY((x / W) * gz, H, gu, br) + gu * 0.011; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+      for (let x = 0; x <= W + 8; x += 8) { const y = gY(x, br) + gu * 0.011; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
       g.stroke();
-      for (const nx of [0.44, 0.5, 0.57, 0.66, 0.77]) if (nx < gz) pine((nx / gz) * W, giantY(nx, H, gu, br) + gu * 0.012, gu * (0.06 + hash(nx * 9) * 0.03), mixc(kc(PINE), gc, 0.35), gs);
+      for (const nx of [-0.62, -0.5, -0.31, -0.12, 0.44, 0.5, 0.57, 0.66, 0.77]) if ((nx / gz) * W - gsh > -gu * 0.1 && (nx / gz) * W - gsh < W + gu * 0.1) pine((nx / gz) * W - gsh, giantY(nx, H, gu, br) + gu * 0.012, gu * (0.06 + hash(nx * 9) * 0.03), mixc(kc(PINE), gc, 0.35), gs);
       { // its face, on the hill that is its head
-        const fx = (W * 0.15) / gz, fy = giantY(0.15, H, gu, br) + gu * 0.085, er = gu * 0.024, open = S.eye * (1 - Math.sin(S.gbl * Math.PI) * S.eye), gl = has ? [clamp((st.px - fx) / (W * 0.4), -1, 1), clamp((st.py - fy) / (H * 0.4), -1, 1)] : [Math.sin(t * 0.3), 0.2];
+        const fx = (W * 0.15) / gz - gsh, fy = giantY(0.15, H, gu, br) + gu * 0.085, er = gu * 0.024, open = S.eye * (1 - Math.sin(S.gbl * Math.PI) * S.eye), gl = has ? [clamp((st.px - fx) / (W * 0.4), -1, 1), clamp((st.py - fy) / (H * 0.4), -1, 1)] : [Math.sin(t * 0.3), 0.2];
         for (const k of [-1, 1]) { ell(fx + k * gu * 0.062, fy + gu * 0.04, gu * 0.02, gu * 0.012, 0, css(PINK, 0.55 + S.eye * 0.3)); eye(fx + k * gu * 0.042, fy, er, gl[0], gl[1], open); }
         const ex = Math.max(0, Math.sin(S.br + 1.2));
         if (S.eye > 0.5) { g.strokeStyle = css(INK); g.lineWidth = gu * 0.006; g.lineCap = 'round'; g.beginPath(); g.arc(fx, fy + gu * 0.03, gu * 0.022, 0.25, Math.PI - 0.25); g.stroke(); }
@@ -424,25 +437,32 @@
       }
 
       // mid hill, the moose on its crest
-      g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, midY(x, W, H)); g.lineTo(W, H); g.closePath();
+      g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, mY(x)); g.lineTo(W, H); g.closePath();
       const mg = g.createLinearGradient(0, H * 0.62, 0, H * 0.87); mg.addColorStop(0, css(kc(MID))); mg.addColorStop(1, css(mixc(kc(SHORE), hex('#c9f2ff'), deep * night * 0.25))); g.fillStyle = mg; g.fill();
       {
-        const c = C.moose, e = sstep(0, 1, c.out); c.r = cu * 0.092; c.x = mix(L.mooseA, L.mooseB, e); c.y = midY(c.x, W, H) - c.r * 1.3; c.dir = c.want ? -1 : 1;
+        const c = C.moose, e = sstep(0, 1, c.out); c.r = cu * 0.092; c.x = mix(L.mooseA, L.mooseB, e); c.y = mY(c.x) - c.r * 1.3; c.dir = c.want ? -1 : 1;
         if (c.out > 0.001) { const lk = look(c); ell(c.x, c.y + c.r * 1.52, c.r * 1.4, c.r * 0.12, 0, css(INK, 0.16)); drawMoose(c, t, lk[0], lk[1], hush * sstep(0.7, 1, c.out)); }
       }
       // trees of the middle distance
       const pc = kc(PINE), sn = kc(NEAR), bc = kc(BIRCH);
-      const deer = C.deer; { const e = sstep(0, 1, deer.out); deer.r = cu * 0.07; deer.x = mix(L.deerA, L.deerB, e); deer.y = mix(midY(L.deerA, W, H) - deer.r * 0.42 + S.duck * deer.r * 0.8, L.pond.y + L.pond.ry * 0.2 - deer.r * 1.35, e); deer.dir = deer.want ? -1 : 1; }
+      const deer = C.deer; { const e = sstep(0, 1, deer.out); deer.r = cu * 0.07; deer.x = mix(L.deerA, L.deerB, e); deer.y = mix(mY(L.deerA) - deer.r * 0.42 + S.duck * deer.r * 0.8, L.pond.y + L.pond.ry * 0.2 - deer.r * 1.35, e); deer.dir = deer.want ? -1 : 1; }
       const drink = deer.out > 0.98 && deer.joy < 0.3 && S.noise < 0.1 ? 0.5 - 0.5 * Math.cos(t * 0.9) : 0;
       if (drink > 0.95 && R() < dt * 3) ripples.push({ x: deer.x - deer.r * 1.62, y: L.pond.y + L.pond.ry * 0.2, l: 0 });
       const deerLook = look(deer);
-      for (const p of (P ? [[0.03, 0.17], [0.62, 0.11]] : [[0.02, 0.17], [0.13, 0.12], [0.55, 0.1], [0.78, 0.13]])) pine(p[0] * W, midY(p[0] * W, W, H) + 4, cu * p[1], pc, sn);
-      if (deer.out < 0.5) { g.save(); g.beginPath(); g.rect(0, 0, W, mix(midY(L.deerA, W, H) - cu * 0.004, H, sstep(0.12, 0.45, deer.out))); g.clip(); drawDeer(deer, t, deerLook[0], deerLook[1], 0); g.restore(); }
-      for (const p of (P ? [[0.86, 0.2], [0.98, 0.24]] : [[0.895, 0.2], [0.945, 0.25], [0.99, 0.2]])) pine(p[0] * W, midY(p[0] * W, W, H) + cu * 0.02, cu * p[1], pc, sn);
-      for (const b of (P ? [[0.55, 0.011, 0.24, -0.015, 2], [0.74, 0.014, 0.16, 0.01, 3]] : [[0.3, 0.012, 0.2, 0.02, 1], [0.47, 0.011, 0.26, -0.015, 2], [0.71, 0.014, 0.14, 0.012, 3]])) birch(b[0] * W, midY(b[0] * W, W, H) + 6, cu * b[1] * 2, H * b[2], b[3], b[4] * 17, bc, 3);
+      { // the wood: pines and birches all along the way, with room left where someone lives
+        const tw = W * (P ? 0.3 : 0.14);
+        for (let i = Math.floor(oM / tw) - 1; i <= Math.floor((oM + W) / tw) + 1; i++) {
+          const h = hash(i * 3.71 + 0.5), x = (i + 0.5 + (hash(i * 1.3) - 0.5) * 0.6) * tw - oM;
+          if (h < 0.22 || Math.abs(x - L.owlX) < cu * 0.13 || (x > L.deerA - cu * 0.12 && x < L.deerA + cu * 0.17) || Math.abs(x - L.mooseB) < cu * 0.13) continue;
+          if (h < 0.7) pine(x, mY(x) + 4, cu * (0.1 + hash(i * 7.7) * 0.08), pc, sn);
+          else birch(x, mY(x) + 6, cu * (0.022 + hash(i * 2.2) * 0.008), H * (0.14 + hash(i * 4.1) * 0.14), (hash(i * 6.3) - 0.5) * 0.04, i * 17, bc, 3);
+        }
+      }
+      if (deer.out < 0.5) { g.save(); g.beginPath(); g.rect(0, 0, W, mix(mY(L.deerA) - cu * 0.004, H, sstep(0.12, 0.45, deer.out))); g.clip(); drawDeer(deer, t, deerLook[0], deerLook[1], 0); g.restore(); }
+      for (const p of (P ? [[0.86, 0.2], [0.98, 0.24]] : [[0.895, 0.2], [0.945, 0.25], [0.99, 0.2]])) pine(p[0] * W + L.pines, mY(p[0] * W + L.pines) + cu * 0.02, cu * p[1], pc, sn);
       { // the owl's birch, with one good branch
         const x = L.owlX, w = cu * 0.034, by = L.owlBranch, dirb = P ? 1 : -1;
-        birch(x, midY(x, W, H) + 8, w, H * 0.04, 0.012, 91, bc, 0);
+        birch(x, mY(x) + 8, w, H * 0.04, 0.012, 91, bc, 0);
         g.strokeStyle = css(bc); g.lineWidth = w * 0.3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + w * 0.1, by + w * 0.5); g.quadraticCurveTo(x + dirb * w * 2.4, by + w * 0.2, x + dirb * w * 4.6, by - w * 0.5); g.stroke();
         g.strokeStyle = css(sn); g.lineWidth = w * 0.16; g.beginPath(); g.moveTo(x + dirb * w * 0.9, by + w * 0.18); g.quadraticCurveTo(x + dirb * w * 2.4, by + w * 0.02, x + dirb * w * 4.2, by - w * 0.52); g.stroke();
         const c = C.owl; c.r = cu * 0.036; c.x = x + dirb * w * 2.5; c.y = by + w * 0.08; const lk = look(c); drawOwl(c, t, lk[0], lk[1]);
@@ -472,13 +492,13 @@
         g.beginPath(); g.moveTo(bx - bw * 0.86, by - bh * 0.5); g.bezierCurveTo(bx - bw * 0.7, by - bh * 1.32, bx + bw * 0.6, by - bh * 1.36, bx + bw * 0.86, by - bh * 0.5); g.bezierCurveTo(bx + bw * 0.4, by - bh * 0.78, bx - bw * 0.4, by - bh * 0.6, bx - bw * 0.86, by - bh * 0.5); g.fillStyle = css(kc(NEAR)); g.fill();
       }
       // two near birches frame the stage
-      birch(W * (P ? 0.04 : 0.045), H * 0.9, cu * 0.05, -H * 0.05, 0.02, 33, bc, 0);
-      birch(W * (P ? 0.955 : 0.86), H * 0.92, cu * 0.055, -H * 0.05, -0.025, 57, bc, 0);
+      for (const b of [[0.05, 0.04, 0.02, 33], [0.92, 0.04, -0.02, 57], [0.02, 0.47, 0.015, 71], [0.96, 0.47, -0.025, 13], [P ? 0.04 : 0.045, 1, 0.02, 33], [P ? 0.955 : 0.86, 1, -0.025, 57]]) { const x = b[0] * W + 0.9 * D * b[1] - oF; if (x > -cu * 0.2 && x < W + cu * 0.2) birch(x, H * 0.91, cu * 0.052, -H * 0.05, b[2], b[3], bc, 0); }
 
       // lights rise out of the snow; a few of them take a liking to you
       const slow = has && S.pn < 0.08;
       for (let i = 0; i < motes.length; i++) {
-        const m = motes[i], a = sstep(m.th, m.th + 0.9, S.calm) * (1 - dawn) * (0.5 + 0.5 * Math.sin(t * 2.2 * m.sp + m.ph));
+        const m = motes[i]; m.ax -= (dc * 0.9) / W; if (m.ax < -0.05) { m.ax += 1.1; m.x = -1; } else if (m.ax > 1.05) { m.ax -= 1.1; m.x = -1; } else if (m.x >= 0) m.x -= dc * 0.9;
+        const a = sstep(m.th, m.th + 0.9, S.calm) * (1 - dawn) * (0.5 + 0.5 * Math.sin(t * 2.2 * m.sp + m.ph));
         let tx = (m.ax + Math.sin(t * 0.21 * m.sp + m.ph) * 0.05) * W, ty = (m.ay - sstep(m.th, m.th + 6, S.calm) * 0.22 + Math.cos(t * 0.33 * m.sp + m.ph) * 0.04) * H;
         if (m.pet && slow && a > 0.05) { tx = st.px + Math.cos(t * 1.2 * m.sp + m.ph) * cu * 0.07; ty = st.py + Math.sin(t * 1.5 * m.sp + m.ph) * cu * 0.05; }
         if (m.x < 0) { m.x = tx; m.y = ty; } m.x += (tx - m.x) * Math.min(1, dt * 1.6); m.y += (ty - m.y) * Math.min(1, dt * 1.6);
@@ -487,12 +507,12 @@
 
       // behind the near drift: the hare, and the troll with its lantern
       {
-        const c = C.hare, e = sstep(0, 1, c.out); c.r = cu * 0.043; c.x = L.hareX; const crest = nearY(c.x, W, H);
+        const c = C.hare, e = sstep(0, 1, c.out); c.r = cu * 0.043; c.x = L.hareX; const crest = nY(c.x);
         c.y = mix(crest + c.r * (1.55 + S.duck * 0.85), crest - c.r * 0.55, e); const lk = look(c); drawHare(c, t, lk[0], lk[1]);
       }
       const tr = C.troll;
       {
-        const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.05; c.x = L.trollX; const crest = nearY(c.x, W, H);
+        const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.05; c.x = L.trollX; const crest = nY(c.x);
         c.y = mix(crest + c.r * (0.72 + S.duck * 1.2), crest - c.r * 0.7, e);
         const lxp = c.x + c.r * 1.5, lyp = c.y - c.r * (0.1 + e * 1.0 + c.joy * 0.35), fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
         glow('warm', lxp, lyp, c.r * (2.4 + e * 3 + c.joy * 1.5) * fl, gl * (0.26 + 0.2 * night));
@@ -506,16 +526,21 @@
       }
       // the near drift, and frost flowers that open in the quiet
       const nc = mixc(kc(NEAR), hex('#e6fbff'), deep * night * 0.3);
-      g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, nearY(x, W, H)); g.lineTo(W, H); g.closePath();
+      g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, nY(x)); g.lineTo(W, H); g.closePath();
       const ng = g.createLinearGradient(0, H * 0.85, 0, H); ng.addColorStop(0, css(nc)); ng.addColorStop(1, css(mixc(nc, kc(MID), 0.5))); g.fillStyle = ng; g.fill();
-      glow('warm', tr.x + tr.r * 1.2, nearY(tr.x, W, H) + tr.r * 0.4, tr.r * 3.2, sstep(0, 1, tr.out) * 0.14 * night);
+      glow('warm', tr.x + tr.r * 1.2, nY(tr.x) + tr.r * 0.4, tr.r * 3.2, sstep(0, 1, tr.out) * 0.14 * night);
       const FC = [[PINK, hex('#fbd3dc'), YEL], [LAV, hex('#d9d2f6'), ORANGE], [hex('#8fdcc0'), hex('#d2f3e6'), PINK]];
-      L.flowers.forEach((fx, i) => { const x = fx * W, th = 0.25 + (i % 3) * 0.2; flower(x, nearY(x, W, H) + cu * 0.02, cu * (0.06 + hash(i * 3.7) * 0.03), sstep(th, th + 0.3, hush) * (1 - S.duck * 0.85), FC[i % 3], t, i * 1.9, night); });
+      { const fw = W * (P ? 0.4 : 0.17);
+        for (let i = Math.floor(oN / fw) - 1; i <= Math.floor((oN + W) / fw) + 1; i++) {
+          const x = (i + 0.5 + (hash(i * 9.1) - 0.5) * 0.7) * fw - oN, k = ((i % 3) + 3) % 3, th = 0.25 + k * 0.2;
+          if (hash(i * 2.7) < 0.2 || Math.abs(x - L.hareX) < cu * 0.09 || Math.abs(x - L.trollX) < cu * 0.13) continue;
+          flower(x, nY(x) + cu * 0.02, cu * (0.06 + hash(i * 3.7) * 0.03), sstep(th, th + 0.3, hush) * (1 - S.duck * 0.85), FC[k], t, i * 1.9, night);
+        } }
 
       // snow that stops in mid-air when you do
       const fall = Math.pow(1 - hush, 1.5) * (1 + S.noise * 2.5) + dawn * 0.3, wind = clamp(st.sv || 0, -1, 1) * 0.3 + (st.tx || 0) * 0.1;
       for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i]; f.y += (0.035 + 0.1 * f.z) * fall * dt; f.x += (Math.sin(t * 0.6 + f.ph) * 0.012 + wind) * (fall + 0.03) * dt;
+        const f = flakes[i]; f.y += (0.035 + 0.1 * f.z) * fall * dt; f.x += (Math.sin(t * 0.6 + f.ph) * 0.012 + wind) * (fall + 0.03) * dt - (dc / W) * (0.35 + f.z * 0.8);
         if (f.y > 1.02) { f.y = -0.02; f.x = R(); } if (f.x > 1.02) f.x -= 1.04; if (f.x < -0.02) f.x += 1.04;
         const r = u * (0.0016 + f.z * 0.0032), tw = hush > 0.5 ? 0.55 + 0.45 * Math.sin(t * (2 + f.z * 3) + f.ph * 3) : 1;
         g.fillStyle = css(WHITE, (0.35 + f.z * 0.55) * tw); g.beginPath(); g.arc(f.x * W, f.y * H, r, 0, TAU); g.fill();
