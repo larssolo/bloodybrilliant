@@ -80,3 +80,19 @@ test('troll.js: every outfit draws without text', () => {
   assert.ok(calls.has('fill'));
   for (const banned of ['fillText', 'strokeText', 'measureText']) assert.ok(!calls.has(banned), 'the troll must not draw text');
 });
+
+test('sound.js: the tape turns round when you scroll back, and beats know which way they were passed', () => {
+  const window = {}, box = vm.createContext({ window, document: {}, Math, console });
+  vm.runInContext(fs.readFileSync(path.join(dir, 'sound.js'), 'utf8'), box);
+  const snd = window.BB_SOUND.create(recorder(new Set()), recorder(new Set()), { dir: 'hush', bed: true, sfx: ['owl'] });
+  assert.strictEqual(snd.dir(), 1);
+  for (let i = 0; i < 10; i++) snd.step(-0.4, 1 / 30, 1, 1);      // scrolling back
+  assert.strictEqual(snd.dir(), -1);
+  for (let i = 0; i < 10; i++) snd.step(0, 1 / 30, 1, 1);         // at rest: forward again
+  assert.strictEqual(snd.dir(), 1);
+  assert.strictEqual(snd.play('owl', 0.5), false);                // nothing is loaded here, so the caller falls back to its synth
+  assert.strictEqual(snd.cross('x', 0.4, 0.5), 0);
+  assert.strictEqual(snd.cross('x', 0.55, 0.5), 1);
+  assert.strictEqual(snd.cross('x', 0.45, 0.5), -1);
+  snd.stop();
+});

@@ -23,6 +23,8 @@
  *   BB_CHAPTERS.hush.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
  *   env  { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
  *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here in a winter coat and a bobble hat.
+ *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/hush/: they play backwards while
+ *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
  *        troll takes the same options as trollFig in index.html (lx, ly, bl, jump, rot, wave).
  *   st   { W, H, t, dt, q, A, px, py, sv, tx, ty }
  *        W, H    stage size in CSS px (g is already scaled for the device pixel ratio)
@@ -103,9 +105,12 @@
       const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.6; const wind = ac.createGain(); wind.gain.value = 0; ns.connect(bp); bp.connect(wind); wind.connect(out); ns.start();
       const low = ac.createOscillator(); low.type = 'sine'; low.frequency.value = 55; const lowG = ac.createGain(); lowG.gain.value = 0; low.connect(lowG); lowG.connect(out); low.start();
-      S.snd = { ac, out, pad, wind, bp, lowG, nb, stop() { try { osc.forEach((o) => o.stop()); ns.stop(); low.stop(); out.disconnect(); } catch (e) {} } };
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'hush', bed: env.bed !== false, sfx: ['owl', 'poof', 'flower', 'crystal', 'wings', 'squeak', 'giant'] }) : null;
+      S.snd = { ac, out, pad, wind, bp, lowG, nb, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); ns.stop(); low.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
+    // a recorded effect (chapters/sound.js); false while it is not there, so a synth can stand in
+    const smp = (name, vol, o) => { const s = sound(); return !!(s && s.tape && s.tape.play(name, vol, o)); };
     function blip(f, dur, vol, type, to, delay) {
       const s = sound(); if (!s) return; const ac = s.ac, t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), og = ac.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
@@ -118,13 +123,13 @@
       ng.gain.setValueAtTime(vol, t0); ng.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); n.connect(f); f.connect(ng); ng.connect(s.out); n.start(t0, Math.random()); n.stop(t0 + dur + 0.05);
     }
     const VOICE = {
-      owl() { blip(392, 0.32, 0.09, 'sine', 370); blip(330, 0.5, 0.09, 'sine', 300, 0.38); },
+      owl() { if (!smp('owl', 0.5)) { blip(392, 0.32, 0.09, 'sine', 370); blip(330, 0.5, 0.09, 'sine', 300, 0.38); } },
       hare() { blip(880, 0.07, 0.05, 'triangle', 1320); blip(1100, 0.07, 0.05, 'triangle', 1500, 0.1); },
       fox() { blip(620, 0.16, 0.06, 'triangle', 980); },
       deer() { blip(880, 0.9, 0.05, 'sine'); blip(1318.5, 1.1, 0.035, 'sine', 0, 0.06); },
       troll() { blip(523, 0.12, 0.05, 'triangle', 660); blip(660, 0.12, 0.05, 'triangle', 784, 0.13); blip(784, 0.3, 0.05, 'triangle', 0, 0.26); },
       moose() { blip(147, 1.1, 0.09, 'sawtooth', 131); },
-      giant() { blip(73.4, 2.4, 0.12, 'sine', 65.4); },
+      giant() { smp('giant', 0.7); blip(73.4, 2.4, 0.12, 'sine', 65.4); },
     };
 
     // ---------------------------------------------------------------- the ground
@@ -150,7 +155,7 @@
     // ---------------------------------------------------------------- listening
     function scare(st, L) {
       for (const k of ORDER) { const c = C[k]; if (c.out > 0.25) puff(c.x, c.y - c.r * 0.5, c.r * 1.1, 7); c.trust = 0; c.said = false; }
-      S.duck = 1; S.flock = 1; hiss(0.5, 0.11, 2600, 500); blip(900, 0.3, 0.04, 'triangle', 300);
+      S.duck = 1; S.flock = 1; hiss(0.5, 0.11, 2600, 500); if (!smp('wings', 0.4, { gap: 1500 })) blip(900, 0.3, 0.04, 'triangle', 300);
     }
     function puff(x, y, r, n) { n = Math.ceil(n * 1.6); for (let i = 0; i < n; i++) { const a = R() * TAU, v = (0.4 + R()) * r * 2.4; poofs.push({ x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - r * 1.3, l: 0, m: 0.35 + R() * 0.4, r: r * (0.1 + R() * 0.17) }); } }
     function update(st, dt, L, dawn) {
@@ -211,7 +216,9 @@
       const s = S.on ? sound() : null;
       if (s) {
         const now = s.ac.currentTime;
-        s.pad.gain.setTargetAtTime(0.012 + S.hush * 0.05 + S.deep * 0.03, now, 0.5);
+        // the music is muffled while you move and opens up in the quiet; scrolling back plays it backwards
+        if (s.tape) s.tape.step(st.sv, dt, GA, 0.4 + S.hush * 0.6);
+        s.pad.gain.setTargetAtTime((0.012 + S.hush * 0.05 + S.deep * 0.03) * (s.tape ? 0.3 : 1), now, 0.5);
         s.wind.gain.setTargetAtTime(0.02 + S.noise * 0.13 + (1 - S.hush) * 0.03, now, 0.12); s.bp.frequency.setTargetAtTime(420 + S.noise * 900, now, 0.2);
         s.lowG.gain.setTargetAtTime(S.deep * 0.05 * (0.5 + 0.5 * Math.sin(S.br)), now, 0.3);
         S.chimeT -= dt * S.hush; if (S.chimeT <= 0) { S.chimeT = 0.5 + R() * 1.6; const n = [1318.5, 1568, 1760, 2093, 2349.3][(R() * 5) | 0]; blip(n, 1.2, 0.012 + S.deep * 0.012, 'sine'); }
@@ -370,13 +377,13 @@
     // a pine you can shake the snow off
     function tree(id, x, baseY, s, col, snow) {
       let w = S.wob[id] || 0;
-      if (S.has && w < 0.05 && Math.abs(S.px - x) < s * 0.3 && S.py < baseY && S.py > baseY - s) { w = 1; puff(x, baseY - s * 0.7, s * 0.22, 5); blip(1400 + hash(x) * 600, 0.08, 0.02, 'triangle', 900); }
+      if (S.has && w < 0.05 && Math.abs(S.px - x) < s * 0.3 && S.py < baseY && S.py > baseY - s) { w = 1; puff(x, baseY - s * 0.7, s * 0.22, 5); if (!smp('poof', 0.35, { rate: 0.9 + hash(x) * 0.4, gap: 200 })) blip(1400 + hash(x) * 600, 0.08, 0.02, 'triangle', 900); }
       if (w > 0) { w = Math.max(0, w - S.dt * 1.6); S.wob[id] = w; g.save(); g.translate(x, baseY); g.rotate(Math.sin(w * 20) * 0.09 * w); pine(0, 0, s, col, snow); g.restore(); } else pine(x, baseY, s, col, snow);
     }
     // a small bird on a perch: it goes up when a finger comes close or when you rush, and comes back
     function bird(id, x, y, r, k, t) {
       let b = S.birds[id]; if (!b) b = S.birds[id] = { f: 0, d: hash(k * 3.3) < 0.5 ? -1 : 1, ch: 1 + hash(k * 1.1) * 8 };
-      if (b.f <= 0 && ((S.has && Math.hypot(S.px - x, S.py - y) < r * 3.4) || (S.flock > 0.5 && hash(k * 9.7) < 0.8))) { b.f = 0.001 + hash(k * 2.1) * 0.05; b.d = S.has && S.px > x ? -1 : 1; if (S.flock <= 0.5) { blip(2800 + hash(k) * 900, 0.07, 0.02, 'sine', 3600); blip(3200, 0.06, 0.016, 'sine', 2600, 0.09); } }
+      if (b.f <= 0 && ((S.has && Math.hypot(S.px - x, S.py - y) < r * 3.4) || (S.flock > 0.5 && hash(k * 9.7) < 0.8))) { b.f = 0.001 + hash(k * 2.1) * 0.05; b.d = S.has && S.px > x ? -1 : 1; if (S.flock <= 0.5) { smp('wings', 0.22, { rate: 1.2 + hash(k) * 0.5, gap: 250 }); blip(2800 + hash(k) * 900, 0.07, 0.02, 'sine', 3600); blip(3200, 0.06, 0.016, 'sine', 2600, 0.09); } }
       if (b.f > 0) { b.f += S.dt / (2.2 + hash(k) * 1.4); if (b.f >= 1) b.f = 0; }
       else { b.ch -= S.dt * S.hush; if (b.ch <= 0) { b.ch = 5 + R() * 9; b.d = -b.d; blip(2600 + R() * 1000, 0.06, 0.012, 'sine', 3300); } }
       const p = b.f, arc = Math.sin(p * Math.PI), fly = p > 0, fd = fly ? (p < 0.5 ? b.d : -b.d) : b.d, hop = fly ? 0 : Math.pow(Math.abs(Math.sin(t * 1.7 + k)), 12) * r * 0.5;
@@ -676,15 +683,15 @@
     function up(x, y) { const q = S.tap; S.tap = null; if (q && Math.hypot(x - q.x, y - q.y) < 14) act(q.x, q.y); }
     function act(x, y) {
       const G = S.geo; if (!G) return;
-      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); VOICE[k](); return; } }
+      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
       if (y < G.mY(x) - G.cu * 0.02) {
         S.big.push({ x, y, r: G.cu * (0.05 + R() * 0.04), rot: R() * TAU, vr: (R() - 0.5) * 0.9, born: S.t, sd: R() * 99 }); if (S.big.length > 18) S.big.shift();
-        burst(x, y, 6); blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); return;
+        burst(x, y, 6); if (!smp('crystal', 0.4, { rate: 0.85 + R() * 0.5 })) { blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); } return;
       }
       const p = G.pond; if (Math.pow((x - p.x) / p.rx, 2) + Math.pow((y - p.y) / p.ry, 2) < 1) { ripples.push({ x, y, l: 0 }); ripples.push({ x, y, l: -0.35 }); blip(520, 0.5, 0.04, 'sine', 392); return; }
       const near = y > G.nY(x) - G.cu * 0.01;
       S.planted.push({ wx: x + (near ? G.oN : G.oM), y, near, s: G.cu * (near ? 0.075 + R() * 0.04 : 0.05 + R() * 0.025), c: (R() * PAL.length) | 0, born: S.t, ph: R() * TAU }); if (S.planted.length > 70) S.planted.shift();
-      burst(x, y - G.cu * 0.08, 7); puff(x, y, G.cu * 0.03, 3); const n0 = [523.25, 587.33, 659.25, 783.99][(R() * 4) | 0]; blip(n0, 0.25, 0.04, 'triangle'); blip(n0 * 1.5, 0.4, 0.03, 'sine', 0, 0.1); blip(n0 * 2, 0.6, 0.02, 'sine', 0, 0.2);
+      burst(x, y - G.cu * 0.08, 7); puff(x, y, G.cu * 0.03, 3); const n0 = [523.25, 587.33, 659.25, 783.99][(R() * 4) | 0]; if (!smp('flower', 0.4, { rate: n0 / 587.33 })) { blip(n0, 0.25, 0.04, 'triangle'); blip(n0 * 1.5, 0.4, 0.03, 'sine', 0, 0.1); blip(n0 * 2, 0.6, 0.02, 'sine', 0, 0.2); }
     }
     function dispose() { if (S.snd) { S.snd.stop(); S.snd = null; } }
     return { draw, down, up, dispose };

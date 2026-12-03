@@ -26,6 +26,8 @@
  *   BB_CHAPTERS.shadow.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
  *   env and st as in chapters/hush.js (px, py: the cursor, or the finger while it touches).
  *   A host that never calls up() still works: every press then counts as a tap.
+ *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/shadow/: they play backwards while
+ *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
  */
 (function () {
   'use strict';
@@ -64,9 +66,12 @@
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
       const dr = ac.createGain(); dr.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; dr.connect(lp); lp.connect(out);
       const osc = [65.4, 98, 130.8].map((f, i) => { const o = ac.createOscillator(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1) * 6; o.connect(dr); o.start(); return o; });
-      S.snd = { ac, out, dr, stop() { try { osc.forEach((o) => o.stop()); out.disconnect(); } catch (e) {} } };
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'shadow', bed: env.bed !== false, sfx: ['pop', 'spin', 'dragon', 'whale', 'splash', 'loom', 'cheer', 'giant'] }) : null;
+      S.snd = { ac, out, dr, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
+    // a recorded effect (chapters/sound.js); false while it is not there, so a synth can stand in
+    const smp = (name, vol, o) => { const s = sound(); return !!(s && s.tape && s.tape.play(name, vol, o)); };
     // a plucked note, like a thumb piano behind the screen
     function pluck(f, vol, delay) {
       const s = sound(); if (!s) return; const ac = s.ac, t0 = ac.currentTime + (delay || 0);
@@ -211,7 +216,7 @@
       // the lantern: under the finger, or swinging on its own; closer while you hold
       if (S.tap && (!has || Math.hypot(st.px - S.tap.x, st.py - S.tap.y) > 16)) S.tap = null;
       if (S.tap && !S.sawUp && t - S.tap.t > 0.22) { const p = S.tap; S.tap = null; act(p.x, p.y); }
-      if (S.tap && S.sawUp && t - S.tap.t > 0.3 && !S.hold) { S.hold = true; S.holdT = t; S.tap = null; pluck(65.4, 0.12); }
+      if (S.tap && S.sawUp && t - S.tap.t > 0.3 && !S.hold) { S.hold = true; S.holdT = t; S.tap = null; smp('loom', 0.5); pluck(65.4, 0.12); }
       if (S.hold && (!has || t - S.holdT > 6)) S.hold = false;
       const fl = reduce ? 0 : Math.sin(t * 13) * Math.sin(t * 7.3) * 0.012;
       const lxT = has ? st.px : W * (0.5 + 0.2 * Math.sin(t * 0.37) + tx * 0.32), lyT = has ? st.py : H * (0.42 + 0.07 * Math.sin(t * 0.53) + ty * 0.2);
@@ -288,7 +293,7 @@
       waves(0);
       if (wet) {
         const x = X(0.6, 0.62) - cam + (cam - 0.6 * D) * 0.4 + Math.sin(t * 0.3) * cu * 0.03; if (x > -cu * 0.5 && x < W + cu * 0.5) { c.save(); c.translate(x, GY - cu * 0.015 + Math.sin(t * 1.2) * cu * 0.008); c.rotate(Math.sin(t * 1.2 + 1) * 0.045 + S.sway * 0.2); c.scale(cu * 0.11, cu * 0.11); ship(t); c.restore(); }
-        for (let i = 0; i < 5; i++) { const f = ((t * 0.32 + i * 0.27 + hash(i)) % 1.6), fx = seaA + (0.12 + i * 0.19) * (seaB - seaA) - cam; if (f < 1 && fx > -cu * 0.3 && fx < W + cu * 0.3) { const a = f * Math.PI, d = i % 2 ? 1 : -1; c.save(); c.translate(fx + d * (f - 0.5) * cu * 0.3, GY + cu * 0.02 - Math.sin(a) * cu * 0.3); c.rotate(d > 0 ? -1.1 + f * 2.2 : Math.PI + 1.1 - f * 2.2); c.scale(cu * 0.05, cu * 0.05 * d); PUP.fish(t + i); c.restore(); if (f < 0.04 && S.on && R() < 0.3) note(5 + i, 0.02); } }
+        for (let i = 0; i < 5; i++) { const f = ((t * 0.32 + i * 0.27 + hash(i)) % 1.6), fx = seaA + (0.12 + i * 0.19) * (seaB - seaA) - cam; if (f < 1 && fx > -cu * 0.3 && fx < W + cu * 0.3) { const a = f * Math.PI, d = i % 2 ? 1 : -1; c.save(); c.translate(fx + d * (f - 0.5) * cu * 0.3, GY + cu * 0.02 - Math.sin(a) * cu * 0.3); c.rotate(d > 0 ? -1.1 + f * 2.2 : Math.PI + 1.1 - f * 2.2); c.scale(cu * 0.05, cu * 0.05 * d); PUP.fish(t + i); c.restore(); if (f < 0.04 && S.on && R() < 0.3) { if (!smp('splash', 0.2, { rate: 0.9 + R() * 0.4, gap: 900 })) note(5 + i, 0.02); } } }
       }
       waves(1);
       // the company that lives on the paper, and the puppets you have added
@@ -320,6 +325,12 @@
       g.restore();
 
       const s = S.on ? sound() : null; if (s) s.dr.gain.setTargetAtTime((1 - S.lz) * 0.35 + S.big * 0.05, s.ac.currentTime, 0.2);
+      if (s && s.tape) { // the music dims a little when the lamp comes close; the beats of the story play backwards on the way back
+        s.tape.step(st.sv, dt, GA, 0.55 + S.lz * 0.45 - (S.hold ? 0.3 : 0));
+        let k = s.tape.cross('whale', q, 0.46); if (k) s.tape.play('whale', 0.5, { rev: k < 0, gap: 3000 });
+        k = s.tape.cross('dragon', q, 0.83); if (k) s.tape.play('dragon', 0.55, { rev: k < 0, gap: 3000 });
+        k = s.tape.cross('giant', q, 0.94); if (k) { s.tape.play('giant', 0.6, { rev: k < 0, gap: 3000 }); s.tape.play('cheer', 0.4, { rev: k < 0, delay: k > 0 ? 0.9 : 0, gap: 3000 }); }
+      }
     }
     // the company: where each one stands when the chapter is at q, as a fraction of the screen
     const company = [];
@@ -332,11 +343,11 @@
     // a tap: set a puppet off, or put a new one on the stage
     function act(x, y) {
       if (!S.W) return; const cu = S.cu, m = S.mag[0], bx = S.lx + (x - S.lx) / m, by = S.ly + (y - S.ly) / m;
-      for (const o of company.concat(S.spawned)) if (o.sx != null && Math.hypot(x - o.sx, y - o.sy) < o.sr && !o.gone) { const st = S.acts[o.id] || (S.acts[o.id] = { a: 0, said: 0 }); st.a = 1; st.spin = 1; note(o.id | 0, 0.08); note((o.id | 0) + 2, 0.06, 0.09); return; }
+      for (const o of company.concat(S.spawned)) if (o.sx != null && Math.hypot(x - o.sx, y - o.sy) < o.sr && !o.gone) { const st = S.acts[o.id] || (S.acts[o.id] = { a: 0, said: 0 }); st.a = 1; st.spin = 1; smp('spin', 0.35, { rate: 0.9 + R() * 0.3 }); note(o.id | 0, 0.08); note((o.id | 0) + 2, 0.06, 0.09); return; }
       const air = by < S.GY - cu * 0.28, wet = !air && S.sea && S.sea(bx + S.cam) > 0.5, kinds = air ? AIR : GROUND, kind = wet ? 'fish' : kinds[(R() * kinds.length) | 0], s = cu * (air ? 0.045 + R() * 0.03 : wet ? 0.05 : 0.05 + R() * 0.03);
       S.spawned.push({ id: 1000 + ((R() * 1e6) | 0), kind, wx: bx + S.cam, y: air ? by : wet ? S.GY - cu * 0.1 : S.GY - cu * 0.004, s, dir: x > S.lx ? -1 : 1, ph: R() * TAU, lean: (R() - 0.5) * 0.6, born: S.t });
       const live = S.spawned.filter((o) => !o.gone); if (live.length > 26) live[0].gone = 0.001;
-      const n = (R() * 8) | 0; note(n, 0.08); note(n + 2, 0.06, 0.1); note(n + 4, 0.05, 0.2);
+      const n = (R() * 8) | 0; smp(wet ? 'splash' : 'pop', 0.4, { rate: 0.85 + R() * 0.4 }); note(n, 0.08); note(n + 2, 0.06, 0.1); note(n + 4, 0.05, 0.2);
     }
     function down(x, y) { S.on = true; S.tap = { x, y, t: S.t }; }
     function up(x, y) { S.sawUp = true; const p = S.tap; S.tap = null; if (S.hold) { S.hold = false; return; } if (p && Math.hypot(x - p.x, y - p.y) < 16) act(p.x, p.y); }

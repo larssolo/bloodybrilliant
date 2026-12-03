@@ -18,6 +18,8 @@
  *   BB_CHAPTERS.ice.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
  *   env  { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
  *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here as a diver with a mask and an air tank.
+ *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/ice/: they play backwards while
+ *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
  *        troll takes the options of trollFig in index.html (lx, ly, bl, wave, swim, dive).
  *   st   { W, H, t, dt, q, A, px, py }
  *        px, py  the cursor, or the finger while it touches; px < -999 when there is neither
@@ -87,9 +89,12 @@
       const wind = band(380, 0.5), rub = band(2400, 2.2);
       const deep = ac.createGain(); deep.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; deep.connect(lp); lp.connect(out);
       const osc = [98, 146.83, 220].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = (i - 1) * 5; o.connect(deep); o.start(); return o; });
-      S.snd = { ac, out, nb, wind, rub, deep, stop() { try { osc.forEach((o) => o.stop()); wind.n.stop(); rub.n.stop(); out.disconnect(); } catch (e) {} } };
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'ice', bed: env.bed !== false, sfx: ['knock', 'crack', 'break', 'seal', 'serpent', 'bubbles', 'fish', 'finale'] }) : null;
+      S.snd = { ac, out, nb, wind, rub, deep, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); wind.n.stop(); rub.n.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
+    // a recorded effect (chapters/sound.js); false while it is not there, so a synth can stand in
+    const smp = (name, vol, o) => { const s = sound(); return !!(s && s.tape && s.tape.play(name, vol, o)); };
     function blip(f, dur, vol, type, to, delay) {
       const s = sound(); if (!s) return; const ac = s.ac, t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), og = ac.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
@@ -102,7 +107,7 @@
       ng.gain.setValueAtTime(vol, t0); ng.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); n.connect(f); f.connect(ng); ng.connect(s.out); n.start(t0, Math.random()); n.stop(t0 + dur + 0.05);
     }
     // lake ice sings when it cracks: a quick falling chirp
-    const pew = (v) => { blip(2600 + R() * 1200, 0.22, 0.05 * v, 'sine', 240); hiss(0.08, 0.1 * v, 5000, 1500); };
+    const pew = (v) => { smp('crack', 0.3 * v, { rate: 0.85 + R() * 0.4, gap: 700 }); blip(2600 + R() * 1200, 0.22, 0.05 * v, 'sine', 240); hiss(0.08, 0.1 * v, 5000, 1500); };
 
     // ---------------------------------------------------------------- the rime on the ice
     function setup(W, H) {
@@ -163,14 +168,14 @@
     function knock(x, y) {
       S.knocks.push({ x, y, l: 0 });
       for (const f of fishes) if (f.x != null) { const d = Math.hypot(f.x - x, f.sy - y); if (d < S.u * 0.45) { f.sc = 1; f.kx = (f.x - x) / (d + 1); f.ky = (f.sy - y) / (d + 1); } }
-      blip(210, 0.12, 0.1, 'sine', 120); hiss(0.05, 0.08, 1800, 700);
+      if (!smp('knock', 0.6, { rate: 0.9 + R() * 0.25 })) { blip(210, 0.12, 0.1, 'sine', 120); hiss(0.05, 0.08, 1800, 700); }
     }
     function breakIce(p) {
       const u = S.u; S.nHoles++;
       S.holes.push({ x: p.x, wy: p.wy, cr: p.cr, age: 0, kind: S.nHoles % 2 ? 'seal' : 'fish', bl: 0, done: false, leap: R() * TAU });
       wipe(p.x, p.wy - S.surf, p.x, p.wy - S.surf, u * 0.27, 1);
       for (let i = 0; i < (reduce ? 6 : 16); i++) { const a = R() * TAU, v = u * (0.15 + R() * 0.5); S.drops.push({ x: p.x, y: p.wy - S.surf, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0, m: 0.5 + R() * 0.5 }); }
-      hiss(0.6, 0.2, 900, 220); pew(1.4); blip(140, 0.4, 0.12, 'sine', 60);
+      if (!smp('break', 0.65)) { hiss(0.6, 0.2, 900, 220); pew(1.4); } blip(140, 0.4, 0.12, 'sine', 60);
     }
     function down(x, y) { S.on = true; if (S.surf == null) return; S.press = { x, y, wy: y + S.surf, t: 0, cr: makeCracks(9, 5, 0.42), said: 0 }; }
     function up() {
@@ -333,7 +338,7 @@
           if (TROLL) { al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
           // it wipes a window from underneath, so even a reader who only scrolls sees how it is done
           if (on > 0.6) { wipe(hx, hy, hx + 1, hy + 1, u * 0.07, 0.1 * (dt * 60)); wipe(x, y - r * 0.2, x + 1, y - r * 0.2, u * 0.15, 0.07 * (dt * 60)); wipe(x, y + r * 1.7, x + 1, y + r * 1.7, u * 0.15, 0.07 * (dt * 60)); }
-          S.peek -= dt; if (S.peek <= 0) { S.peek = 0.7; if (S.on) blip(1500 + R() * 500, 0.09, 0.02, 'sine', 900); }
+          S.peek -= dt; if (S.peek <= 0) { S.peek = 0.7; if (S.on) { smp('bubbles', 0.18, { rate: 0.9 + R() * 0.3, gap: 2600 }); blip(1500 + R() * 500, 0.09, 0.02, 'sine', 900); } }
         } }
       serpent(q, t, W, H, u, st.px, st.py);
       g.fillStyle = css(wc, 0.1); g.fillRect(0, 0, W, H);
@@ -377,10 +382,10 @@
         }
         const look = has ? [clamp((st.px - x) / (W * 0.2), -1, 1), clamp((st.py - y) / (W * 0.2), -1, 1)] : [Math.sin(t * 0.6), -0.2];
         if (h.kind === 'seal') {
-          const k = sstep(0.5, 1.1, h.age) * (1 - sstep(8, 9, h.age)); if (k > 0.01) { if (h.bl > 0) h.bl = Math.max(0, h.bl - dt * 6); else if (R() < dt * 0.5) h.bl = 1; if (!h.done && k > 0.6) { h.done = true; blip(330, 0.14, 0.07, 'sawtooth', 240); blip(300, 0.16, 0.07, 'sawtooth', 220, 0.2); } seal(x, y + Math.sin(t * 2) * Rh * 0.04, Rh * 0.52, t, k, look, 1 - Math.sin(h.bl * Math.PI)); }
+          const k = sstep(0.5, 1.1, h.age) * (1 - sstep(8, 9, h.age)); if (k > 0.01) { if (h.bl > 0) h.bl = Math.max(0, h.bl - dt * 6); else if (R() < dt * 0.5) h.bl = 1; if (!h.done && k > 0.6) { h.done = true; if (!smp('seal', 0.5)) { blip(330, 0.14, 0.07, 'sawtooth', 240); blip(300, 0.16, 0.07, 'sawtooth', 220, 0.2); } } seal(x, y + Math.sin(t * 2) * Rh * 0.04, Rh * 0.52, t, k, look, 1 - Math.sin(h.bl * Math.PI)); }
         } else { // a fish jumps: seen from above it comes towards you and falls back
           const f = clamp((h.age - 0.5) / 1.1, 0, 1), f2 = clamp((h.age - 4.5) / 1.1, 0, 1), ff = f > 0 && f < 1 ? f : f2 > 0 && f2 < 1 ? f2 : -1;
-          if (ff >= 0) { const a = h.leap + (f2 > 0 ? 2 : 0), d = (ff - 0.5) * Rh * 1.5, sc = 1 + Math.sin(ff * Math.PI) * 1.5; fish(x + Math.cos(a) * d, y + Math.sin(a) * d, u * 0.028 * sc, a, Math.sin(t * 22), FCOL[i % FCOL.length]); if (!h.done && ff > 0.05) { h.done = true; hiss(0.3, 0.1, 1400, 500); } if (ff > 0.9) h.done = false; }
+          if (ff >= 0) { const a = h.leap + (f2 > 0 ? 2 : 0), d = (ff - 0.5) * Rh * 1.5, sc = 1 + Math.sin(ff * Math.PI) * 1.5; fish(x + Math.cos(a) * d, y + Math.sin(a) * d, u * 0.028 * sc, a, Math.sin(t * 22), FCOL[i % FCOL.length]); if (!h.done && ff > 0.05) { h.done = true; if (!smp('fish', 0.5, { rate: 0.9 + R() * 0.25 })) hiss(0.3, 0.1, 1400, 500); } if (ff > 0.9) h.done = false; }
         }
       }
       // ---- the rime, cut out by the mask; shapes still loom through it
@@ -398,7 +403,7 @@
       // ---- the end: the whole lake breaks up into light
       if (end > 0.005) {
         const cx = W * 0.5, cy = H * 0.5, sc = Math.max(W, H) * 0.75;
-        if (end > 0.3 && !S.endSaid) { S.endSaid = true; pew(1.6); hiss(0.9, 0.16, 700, 160); } if (end < 0.05) S.endSaid = false;
+        if (end > 0.3 && !S.endSaid) { S.endSaid = true; if (!(S.snd && S.snd.tape)) { pew(1.6); hiss(0.9, 0.16, 700, 160); } } if (end < 0.05) S.endSaid = false;
         glow('white', cx, cy, sc * (0.3 + burst * 1.6), end * 0.5 + burst * 0.5);
         g.globalCompositeOperation = 'lighter'; cracks(finale, cx, cy, sc, end, 0.2, u * 0.012 + burst * u * 0.035); cracks(finale, cx, cy, sc, end, 1, u * 0.0028 + burst * burst * u * 0.03); g.globalCompositeOperation = 'source-over';
         g.fillStyle = css(WHITE, sstep(0.5, 1, burst)); g.fillRect(0, 0, W, H);
@@ -406,7 +411,12 @@
       g.restore();
       // sound follows the hands
       const s = S.on ? sound() : null;
-      if (s) { const now = s.ac.currentTime; s.wind.gn.gain.setTargetAtTime(0.03 * (1 - S.win.s * 0.6), now, 0.4); s.rub.gn.gain.setTargetAtTime(S.rub * 0.09, now, 0.04); s.rub.bp.frequency.setTargetAtTime(1800 + S.rub * 2200, now, 0.05); s.deep.gain.setTargetAtTime(0.02 + S.win.s * 0.06, now, 0.5); }
+      if (s && s.tape) { // the music is muffled by the rime and clears where you have rubbed a window; beats play backwards on the way back
+        s.tape.step(st.sv, dt, GA, 0.45 + S.win.s * 0.55);
+        let k = s.tape.cross('serpent', q, 0.64); if (k) s.tape.play('serpent', 0.6, { rev: k < 0, gap: 3000 });
+        k = s.tape.cross('finale', q, 0.93); if (k) s.tape.play('finale', 0.7, { rev: k < 0, gap: 3000 });
+      }
+      if (s) { const now = s.ac.currentTime; s.wind.gn.gain.setTargetAtTime(0.03 * (1 - S.win.s * 0.6), now, 0.4); s.rub.gn.gain.setTargetAtTime(S.rub * 0.09, now, 0.04); s.rub.bp.frequency.setTargetAtTime(1800 + S.rub * 2200, now, 0.05); s.deep.gain.setTargetAtTime((0.02 + S.win.s * 0.06) * (s.tape ? 0.35 : 1), now, 0.5); }
     }
     function dispose() { if (S.snd) { S.snd.stop(); S.snd = null; } }
     return { draw, down, up, dispose };
