@@ -321,7 +321,7 @@
     { const add = (kind, q, x, s, dir) => company.push({ id: company.length + 1, kind, q, x, s, dir: dir || 1, ph: R() * TAU, lean: (R() - 0.5) * 0.6 });
       add('rabbit', 0.0, 0.5, 0.062); add('rabbit', 0.0, 0.62, 0.046, -1); add('deer', 0.0, 0.86, 0.075, -1); add('hedgehog', 0.05, 0.75, 0.055); add('owl', 0.08, 0.85, 0.07); add('fox', 0.12, 0.72, 0.075, -1); add('rabbit', 0.15, 0.6, 0.055); add('rabbit', 0.155, 0.7, 0.04, -1); add('hedgehog', 0.19, 0.8, 0.045, -1);
       add('cat', 0.22, 0.7, 0.07, -1); add('rabbit', 0.25, 0.85, 0.05); add('owl', 0.28, 0.6, 0.065); add('cat', 0.31, 0.8, 0.06); add('fox', 0.34, 0.62, 0.07); add('hedgehog', 0.37, 0.8, 0.05, -1); add('cat', 0.4, 0.6, 0.055, -1);
-      add('fox', 0.84, 0.85, 0.075, -1); add('rabbit', 0.87, 0.7, 0.055); add('deer', 0.9, 0.8, 0.075); add('owl', 0.93, 0.62, 0.07); add('hedgehog', 0.95, 0.8, 0.05, -1);
+      add('fox', 0.84, 0.85, 0.075, -1); add('rabbit', 0.87, 0.7, 0.055); add('deer', 0.89, 0.6, 0.075); add('owl', 0.93, 0.62, 0.07); add('hedgehog', 0.95, 0.8, 0.05, -1);
       add('rabbit', 1.0, 0.47, 0.055); add('cat', 1.0, 0.57, 0.065, -1); add('fox', 1.0, 0.69, 0.07, -1); add('deer', 1.0, 0.81, 0.075, -1); add('owl', 1.0, 0.92, 0.065); add('rabbit', 1.0, 0.05, 0.05); add('hedgehog', 1.0, 0.12, 0.05); }
 
     // a tap: set a puppet off, or put a new one on the stage
