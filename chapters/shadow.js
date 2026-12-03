@@ -138,17 +138,22 @@
       fish(t) { const wg = Math.sin(t * 14) * 0.25; c.save(); c.translate(-0.5, 0); c.rotate(wg); poly([0.05, 0, -0.5, -0.3, -0.38, 0, -0.5, 0.3]); c.restore(); E(0, 0, 0.55, 0.27); poly([-0.1, -0.2, 0.15, -0.5, 0.2, -0.2]);
         hole(null, () => E(0.34, -0.06, 0.05)); hole(TEAL, () => { for (const k of [-0.2, 0, 0.18]) E(k, 0.02, 0.06, 0.13); }); },
     };
-    // the troll: round, big-eared, three hairs, an orange nose and a lantern of its own
+    // the troll as a paper puppet (feet at 0,0): the showman of the theatre, in a top hat, a tailcoat and a bow tie,
+    // with big ears, an orange nose and a lantern of its own
     function trollPup(t, walk, wave, lift) {
-      const sw = Math.sin(walk) * 0.22;
-      line(0.18, [-0.3, -0.5, -0.3 + sw, -0.04]); line(0.18, [0.3, -0.5, 0.3 - sw, -0.04]); E(-0.26 + sw, -0.02, 0.2, 0.08); E(0.34 - sw, -0.02, 0.2, 0.08);
-      for (const k of [-1, 1]) { c.save(); c.translate(k * 0.78, -1.12); c.rotate(k * 0.4); E(0, 0, 0.2, 0.29); c.restore(); }
-      c.lineWidth = 0.075; c.beginPath(); for (let k = -1; k <= 1; k++) { c.moveTo(k * 0.16, -1.7); c.quadraticCurveTo(k * 0.34, -2.05, k * 0.22 + Math.sin(t * 3 + k) * 0.07, -2.25); } c.stroke();
-      E(0, -1.0, 0.76);
-      const ay = -1.25 - lift * 0.55; line(0.15, [0.62, -0.95, 1.12, ay + 0.3]); line(0.15, [-0.62, -0.95, -1.05 - wave * 0.15, -0.6 - wave * (0.9 + Math.sin(t * 9) * 0.25)]);
-      line(0.04, [1.12, ay + 0.32, 1.12, ay + 0.42]); c.fillRect(0.94, ay + 0.42, 0.36, 0.07); c.fillRect(0.94, ay + 0.86, 0.36, 0.07); E(1.12, ay + 0.66, 0.2, 0.24); hole(mixc(ORANGE, YEL, 0.5 + 0.3 * Math.sin(t * 11)), () => E(1.12, ay + 0.66, 0.13, 0.17));
-      hole(CREAM, () => { E(-0.26, -1.18, 0.13, 0.14); E(0.26, -1.18, 0.13, 0.14); }); E(-0.24, -1.17, 0.06); E(0.28, -1.17, 0.06);
-      hole(ORANGE, () => E(0, -0.93, 0.15, 0.12)); hole(null, () => { c.lineWidth = 0.05; c.beginPath(); c.arc(0, -0.72, 0.24, 0.3, Math.PI - 0.3); c.stroke(); });
+      const sw = Math.sin(walk) * 0.25;
+      line(0.2, [-0.28, -0.75, -0.28 + sw, -0.08]); line(0.2, [0.28, -0.75, 0.28 - sw, -0.08]); E(-0.2 + sw, -0.05, 0.25, 0.1); E(0.36 - sw, -0.05, 0.25, 0.1);
+      poly([-0.5, -1.0, -0.92, -0.32, -0.3, -0.6]); poly([0.5, -1.0, 0.92, -0.32, 0.3, -0.6]); E(0, -1.15, 0.62, 0.74);
+      const ay = -1.75 - lift * 0.6; line(0.17, [0.48, -1.6, 1.08, ay + 0.3]); E(1.08, ay + 0.3, 0.13);
+      line(0.17, [-0.48, -1.6, -1.02 - wave * 0.15, -1.2 - wave * (1.1 + Math.sin(t * 9) * 0.25)]); E(-1.02 - wave * 0.15, -1.2 - wave * (1.1 + Math.sin(t * 9) * 0.25), 0.13);
+      line(0.04, [1.08, ay + 0.32, 1.08, ay + 0.46]); c.fillRect(0.9, ay + 0.46, 0.36, 0.07); c.fillRect(0.9, ay + 0.9, 0.36, 0.07); E(1.08, ay + 0.7, 0.2, 0.24); hole(mixc(ORANGE, YEL, 0.5 + 0.3 * Math.sin(t * 11)), () => E(1.08, ay + 0.7, 0.13, 0.17));
+      for (const k of [-1, 1]) { c.save(); c.translate(k * 0.74, -2.55); c.rotate(k * 0.4); E(0, 0, 0.19, 0.28); c.restore(); }
+      E(0, -2.45, 0.72);
+      c.save(); c.translate(0, -3.02); c.rotate(-0.1 + Math.sin(t * 1.7) * 0.03); c.fillRect(-0.74, -0.06, 1.48, 0.14); c.fillRect(-0.44, -0.9, 0.88, 0.9); hole(PINK, () => c.fillRect(-0.44, -0.3, 0.88, 0.16)); c.restore();
+      hole(YEL, () => { E(0, -1.3, 0.07); E(0, -1.0, 0.07); E(0, -0.7, 0.07); });
+      hole(RED, () => { poly([-0.34, -1.95, 0, -1.8, -0.34, -1.65]); poly([0.34, -1.95, 0, -1.8, 0.34, -1.65]); });
+      hole(CREAM, () => { E(-0.25, -2.62, 0.13, 0.14); E(0.25, -2.62, 0.13, 0.14); }); E(-0.23, -2.61, 0.06); E(0.27, -2.61, 0.06);
+      hole(ORANGE, () => E(0, -2.38, 0.15, 0.12)); hole(null, () => { c.lineWidth = 0.05; c.beginPath(); c.arc(0, -2.2, 0.24, 0.3, Math.PI - 0.3); c.stroke(); });
     }
     function ship(t) {
       c.lineWidth = 0.13; c.beginPath(); c.moveTo(1.55, -0.45); c.quadraticCurveTo(1.95, -0.7, 1.9, -1.3); c.stroke(); E(1.97, -1.4, 0.17, 0.13, -0.3); poly([2.05, -1.42, 2.4, -1.5, 2.08, -1.3]); line(0.05, [1.9, -1.5, 1.8, -1.72]);
@@ -264,12 +269,12 @@
       }
 
       // ============ the troll, in a row of its own so that it can step towards the lamp at the end
-      const tX = W * (P ? 0.3 : 0.24), tSea = sea(tX + cam), afloat = sstep(0.25, 0.6, tSea), tY = mix(gy(tX + cam), GY - cu * 0.06 + Math.sin(t * 1.3) * cu * 0.008, afloat), tr = cu * (P ? 0.11 : 0.1);
+      const tX = W * (P ? 0.3 : 0.24), tSea = sea(tX + cam), afloat = sstep(0.25, 0.6, tSea), tY = mix(gy(tX + cam), GY - cu * 0.06 + Math.sin(t * 1.3) * cu * 0.008, afloat), tr = cu * (P ? 0.082 : 0.075);
       use(S.T);
       { const moving = Math.abs(S.vel) > cu * 0.02; if (moving && afloat < 0.3) { S.step += Math.abs(dc); if (S.step > cu * 0.2) { S.step = 0; if (S.on) pluck(98 + (R() < 0.5 ? 0 : 12), 0.025); } }
-        line(Math.max(1.5, tr * 0.08), [tX, tY - tr * 0.4, tX + S.sway * tr * 2, H + 20]);
-        if (afloat > 0.3) { c.save(); c.translate(tX, tY + tr * 0.1); c.rotate(Math.sin(t * 1.3) * 0.05); c.beginPath(); c.moveTo(-tr * 1.7, -tr * 0.4); c.quadraticCurveTo(0, tr * 0.8, tr * 1.7, -tr * 0.4); c.closePath(); c.fill(); const rw = Math.sin(cam / (cu * 0.09)) * 0.5; c.save(); c.translate(-tr * 0.5, -tr * 0.5); c.rotate(0.9 + rw); line(tr * 0.08, [0, -tr * 0.5, 0, tr * 1.6]); E(0, tr * 1.7, tr * 0.14, tr * 0.3); c.restore(); c.restore(); }
-        c.save(); c.translate(tX, tY - (afloat > 0.3 ? tr * 0.15 : 0)); c.rotate(Math.sin(t * 1.3) * 0.03 + S.sway * 0.25); c.scale(tr, tr); trollPup(t, afloat > 0.3 ? 0 : cam / (cu * 0.06), S.big, 0.2 + S.big * 0.8 + (S.hold ? 0.5 : 0)); c.restore(); }
+        line(Math.max(1.5, tr * 0.1), [tX, tY - tr * 0.4, tX + S.sway * tr * 2, H + 20]);
+        if (afloat > 0.3) { c.save(); c.translate(tX, tY + tr * 0.1); c.rotate(Math.sin(t * 1.3) * 0.05); c.beginPath(); c.moveTo(-tr * 2.3, -tr * 0.55); c.quadraticCurveTo(0, tr * 1.1, tr * 2.3, -tr * 0.55); c.closePath(); c.fill(); const rw = Math.sin(cam / (cu * 0.09)) * 0.5; c.save(); c.translate(-tr * 0.9, -tr * 0.9); c.rotate(0.9 + rw); line(tr * 0.11, [0, -tr * 0.6, 0, tr * 2.1]); E(0, tr * 2.25, tr * 0.18, tr * 0.4); c.restore(); c.restore(); }
+        c.save(); c.translate(tX, tY + (afloat > 0.3 ? tr * 0.25 : 0)); c.rotate(Math.sin(t * 1.3) * 0.03 + S.sway * 0.25); c.scale(tr, tr); trollPup(t, afloat > 0.3 ? 0 : cam / (cu * 0.06), S.big, 0.2 + S.big * 0.8 + (S.hold ? 0.5 : 0)); c.restore(); }
 
       // ============ front row: the ground, the sea, and the company
       use(S.B[0]);
@@ -305,7 +310,7 @@
       const put = (b, m) => g.drawImage(b.cv, lx * (1 - m), ly * (1 - m), W * m, H * m);
       g.globalAlpha = GA * 0.6; put(S.B[2], mag[2]); g.globalAlpha = GA * 0.82; put(S.B[1], mag[1]);
       // the troll: at the end it steps towards the lamp, and its shadow grows into a giant in the middle of the paper
-      { const b = S.big, m0 = mag[0], M = P ? 3.1 : 2.7, m = mix(m0, M, b), fx = mix(lx + (tX - lx) * m0, W * 0.5 + (W * 0.5 - lx) * 0.25, b), fy = mix(ly + (tY - ly) * m0, GY + cu * 0.05 + (GY - ly) * 0.08, b); g.globalAlpha = GA * mix(0.97, 0.72, b); g.drawImage(S.T.cv, fx - tX * m, fy - tY * m, W * m, H * m); }
+      { const b = S.big, m0 = mag[0], M = P ? 3.3 : 2.4, m = mix(m0, M, b), fx = mix(lx + (tX - lx) * m0, W * 0.5 + (W * 0.5 - lx) * 0.25, b), fy = mix(ly + (tY - ly) * m0, GY + cu * 0.05 + (GY - ly) * 0.08, b); g.globalAlpha = GA * mix(0.97, 0.72, b); g.drawImage(S.T.cv, fx - tX * m, fy - tY * m, W * m, H * m); }
       g.globalAlpha = GA * 0.97; put(S.B[0], mag[0]);
       g.globalAlpha = GA * 0.55; g.drawImage(S.tex, 0, 0, W, H);
       g.globalCompositeOperation = 'lighter';

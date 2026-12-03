@@ -24,8 +24,10 @@ function load(file) {
   const calls = new Set();
   const window = {};
   const document = { createElement: () => ({ width: 0, height: 0, getContext: () => recorder(new Set()) }) };
-  vm.runInNewContext(fs.readFileSync(path.join(dir, file), 'utf8'), { window, document, Math, console });
-  return { mods: window.BB_CHAPTERS || {}, calls };
+  const box = vm.createContext({ window, document, Math, console });
+  if (file !== 'troll.js' && fs.existsSync(path.join(dir, 'troll.js'))) vm.runInContext(fs.readFileSync(path.join(dir, 'troll.js'), 'utf8'), box); // the shared troll, as in the lab
+  vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), box);
+  return { mods: window.BB_CHAPTERS || {}, calls, troll: window.BB_TROLL };
 }
 
 assert.ok(files.length > 0, 'no chapter modules found');
@@ -67,3 +69,14 @@ for (const file of files) {
     });
   }
 }
+
+test('troll.js: every outfit draws without text', () => {
+  const { troll } = load('troll.js');
+  assert.strictEqual(typeof troll.draw, 'function');
+  const calls = new Set(), g = recorder(calls);
+  const looks = [{}, { walk: 1, wm: 1, prop: 'lantern', cap: true }, { walk: 0, suit: 'winter', hat: 'knit', scarf: '#f6c333', prop: 'lantern', wave: 1 }, { swim: 0, suit: 'diver', reach: [1.5, -1] }, { swim: 1, dive: true, wave: 1 },
+    { hat: 'santa', scarf: true }, { hat: 'party', jump: 1 }, { hat: 'night', yawn: 1 }, { crown: true, hang: true, bl: 0.5 }, { prop: 'pumpkin', noHair: true }];
+  for (const o of looks) for (let i = 0; i < 20; i++) troll.draw(g, 100, 100, 30, i / 10, o);
+  assert.ok(calls.has('fill'));
+  for (const banned of ['fillText', 'strokeText', 'measureText']) assert.ok(!calls.has(banned), 'the troll must not draw text');
+});

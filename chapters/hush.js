@@ -22,6 +22,7 @@
  * Contract
  *   BB_CHAPTERS.hush.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
  *   env  { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
+ *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here in a winter coat and a bobble hat.
  *        troll takes the same options as trollFig in index.html (lx, ly, bl, jump, rot, wave).
  *   st   { W, H, t, dt, q, A, px, py, sv, tx, ty }
  *        W, H    stage size in CSS px (g is already scaled for the device pixel ratio)
@@ -71,6 +72,7 @@
     const reduce = !!env.reduce;
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
+    const TROLL = (typeof window !== 'undefined' && window.BB_TROLL && window.BB_TROLL.draw) || env.troll || null;
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { warm: glowSprite(hex('#ffd98a')), cool: glowSprite(hex('#bff4ff')), pink: glowSprite(hex('#ffc4e6')), a0: glowSprite(hex('#55f0c4')), a1: glowSprite(hex('#ff8fd6')), a2: glowSprite(hex('#9d8cff')) };
@@ -619,16 +621,15 @@
       const tr = C.troll;
       {
         const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.05; c.x = L.trollX; const crest = nY(c.x);
-        c.y = mix(crest + c.r * (0.72 + S.duck * 1.2), crest - c.r * 0.7, e);
-        const lxp = c.x + c.r * 1.5, lyp = c.y - c.r * (0.1 + e * 1.0 + c.joy * 0.35), fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
+        // hidden, only the pompom of its hat shows over the drift; in the quiet it stands up, coat, mittens, lantern and all
+        c.y = mix(crest + c.r * (1.05 + S.duck * 1.2), crest - c.r * 2.3, e);
+        const lxp = c.x - c.r * 1.27, lyp = c.y + c.r * 1.32, fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
         glow('warm', lxp, lyp, c.r * (2.4 + e * 3 + c.joy * 1.5) * fl, gl * (0.26 + 0.2 * night));
-        if (env.troll) {
-          const lk = look(c);
-          if (e > 0.3) { g.strokeStyle = css(hex('#5f7a3c')); g.lineWidth = c.r * 0.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(c.x + c.r * 0.7, c.y + c.r * 0.3); g.lineTo(lxp - c.r * 0.1, lyp + c.r * 0.5); g.stroke(); }
-          env.troll(g, c.x, c.y, c.r, t, { lx: lk[0], ly: lk[1], bl: c.bl, jump: c.joy * 0.6, rot: Math.sin(t * 1.3) * 0.05 + c.joy * Math.sin(t * 9) * 0.06 });
+        if (TROLL) {
+          const lk = look(c); al(1);
+          TROLL(g, c.x, c.y, c.r, t, { lx: lk[0], ly: lk[1], bl: c.bl, jump: c.joy * 0.6, wave: clamp(c.joy, 0, 1), rot: Math.sin(t * 1.3) * 0.04 + c.joy * Math.sin(t * 9) * 0.05, walk: 0, wm: 0, suit: 'winter', hat: 'knit', scarf: '#f6c333', prop: 'lantern', glow: gl * fl });
           al(1);
-        }
-        if (e > 0.3 || !env.troll) { g.strokeStyle = css(INK); g.lineWidth = c.r * 0.06; g.beginPath(); g.moveTo(lxp, lyp - c.r * 0.42); g.lineTo(lxp, lyp - c.r * 0.28); g.stroke(); ell(lxp, lyp, c.r * 0.22, c.r * 0.3, 0, css(mixc(ORANGE, YEL, 0.4 + 0.3 * fl))); ell(lxp, lyp, c.r * 0.1, c.r * 0.17, 0, css(hex('#fff3c4'))); g.fillStyle = css(INK); g.fillRect(lxp - c.r * 0.2, lyp - c.r * 0.33, c.r * 0.4, c.r * 0.07); g.fillRect(lxp - c.r * 0.2, lyp + c.r * 0.27, c.r * 0.4, c.r * 0.07); }
+        } else { g.strokeStyle = css(INK); g.lineWidth = c.r * 0.06; g.beginPath(); g.moveTo(lxp, lyp - c.r * 0.42); g.lineTo(lxp, lyp - c.r * 0.28); g.stroke(); ell(lxp, lyp, c.r * 0.22, c.r * 0.3, 0, css(mixc(ORANGE, YEL, 0.4 + 0.3 * fl))); ell(lxp, lyp, c.r * 0.1, c.r * 0.17, 0, css(hex('#fff3c4'))); }
       }
       // the near drift, and frost flowers that open in the quiet
       const nc = mixc(kc(NEAR), hex('#e6fbff'), deep * night * 0.3);
