@@ -5,7 +5,7 @@
  * through the night to dawn: far peaks, a long breathing ridge, the trees and the snowdrifts all
  * pass at their own speed. Rush, and everyone ducks and the birds take off; stop, and whoever lives
  * there comes out: an owl with two owlets and a hare with her young; further in a fox with a cub
- * and a deer with a fawn at a pond; at the end the troll with a lantern, a moose with flowers in
+ * and a deer with a fawn at a pond; at the end the dog with a lantern, a moose with flowers in
  * its antlers, the northern lights, and the ridge opens its eyes, because it was a sleeping giant.
  * In between: birds on the pines, stoats that pop out of the snow, squirrels on the birches.
  *
@@ -21,11 +21,11 @@
  *
  * Contract
  *   BB_CHAPTERS.hush.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
- *   env  { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
- *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here in a winter coat and a bobble hat.
+ *   env  { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
+ *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here in a bobble hat and a scarf.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/hush/: they play backwards while
  *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
- *        troll takes the same options as trollFig in index.html (lx, ly, bl, jump, rot, wave).
+ *        dog takes the options listed in chapters/dog.js (lx, ly, bl, jump, rot, wave).
  *   st   { W, H, t, dt, q, A, px, py, sv, tx, ty }
  *        W, H    stage size in CSS px (g is already scaled for the device pixel ratio)
  *        t, dt   seconds
@@ -74,7 +74,7 @@
     const reduce = !!env.reduce;
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
-    const TROLL = (typeof window !== 'undefined' && window.BB_TROLL && window.BB_TROLL.draw) || env.troll || null;
+    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { warm: glowSprite(hex('#ffd98a')), cool: glowSprite(hex('#bff4ff')), pink: glowSprite(hex('#ffc4e6')), a0: glowSprite(hex('#55f0c4')), a1: glowSprite(hex('#ff8fd6')), a2: glowSprite(hex('#9d8cff')) };
@@ -616,7 +616,7 @@
         if (a > 0.02) { glow(m.k, m.x, m.y, cu * 0.022, a * 0.9); g.fillStyle = css(CREAM, a); g.fillRect(m.x - 1, m.y - 1, 2, 2); }
       }
 
-      // behind the near drift: the hare, and the troll with its lantern
+      // behind the near drift: the hare, and the dog with its lantern
       {
         const c = C.hare, e = sstep(0, 1, c.out); c.r = cu * 0.043; c.x = L.hareX; const crest = nY(c.x);
         c.y = mix(crest + c.r * (1.55 + S.duck * 0.85), crest - c.r * 0.55, e); const lk = look(c);
@@ -627,10 +627,10 @@
         for (let i = Math.floor(oN / sw) - 1; i <= Math.floor((oN + W) / sw) + 1; i++) { const x = (i + 0.5 + (hash(i * 4.4) - 0.5) * 0.6) * sw - oN; if (hash(i * 1.9) < 0.2 || (x > L.hareX - cu * 0.12 && x < L.hareX + cu * 0.2) || Math.abs(x - L.trollX) < cu * 0.16) continue; stoat(i, x, nY(x), cu * 0.027, t); } }
       const tr = C.troll;
       {
-        const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.05; c.x = L.trollX; const crest = nY(c.x);
-        // hidden, only the pompom of its hat shows over the drift; in the quiet it stands up, coat, mittens, lantern and all
+        const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.055; c.x = L.trollX; const crest = nY(c.x);
+        // hidden, only the bobble of its hat shows over the drift; in the quiet the dog sits up, hat, scarf, lantern and all
         c.y = mix(crest + c.r * (1.05 + S.duck * 1.2), crest - c.r * 2.3, e);
-        const lxp = c.x - c.r * 1.27, lyp = c.y + c.r * 1.32, fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
+        const lxp = c.x + c.r * LAN[0], lyp = c.y + c.r * LAN[1], fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
         glow('warm', lxp, lyp, c.r * (2.4 + e * 3 + c.joy * 1.5) * fl, gl * (0.26 + 0.2 * night));
         if (TROLL) {
           const lk = look(c); al(1);

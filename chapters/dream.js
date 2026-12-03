@@ -7,12 +7,13 @@
  *   a meadow at dusk             -> into the heart of a flower
  *   the golden heart             -> into a patch of blue on a butterfly's wing
  *   a pond under the moon        -> into a dewdrop on the water lily
- *   a little planet of flowers   -> into the light of the troll's lantern
+ *   a little planet of flowers   -> into the light of the dog's lantern
  *   a wheel of flowers and wings -> into the glass ball at its centre
  *   and in the ball lies the meadow again, at dawn.
  *
  * Butterflies drift over to a finger or the cursor. Tap anywhere and a flower grows there; tap
  * a butterfly and it turns a loop. Tilt the phone and the worlds lean. Nothing is ever fast.
+ * The way in is never an eye, and the companion is a soft dog: nothing here should frighten a small child.
  * No words are drawn (see CLAUDE.md).
  *
  * The flowers and butterflies are illustrations in assets/art/dream/ (f0..f10.svg, b0..b9.svg),
@@ -21,9 +22,9 @@
  *
  * Contract (same as the other chapter modules):
  *   BB_CHAPTERS.dream = { name, create(env) -> { draw(g, st), down(x, y), dispose() } }
- *   env = { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
+ *   env = { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
  *   st  = { W, H, t, dt, q (0..1), A (opacity), px, py (finger; < -999 if none), sv, tx, ty (tilt) }
- *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here in its nightcap.
+ *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here in a nightcap.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/dream/: they play backwards
  *   while you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
  */
@@ -82,7 +83,7 @@
   function create(env) {
     env = env || {};
     const seed = ((env.seed | 0) || 1234) ^ 0x5d2ea3b1, R = rng(seed), reduce = !!env.reduce;
-    const TROLL = (typeof window !== 'undefined' && window.BB_TROLL && window.BB_TROLL.draw) || env.troll || null;
+    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
     let g = null, GA = 1, K = 1; // the canvas, the chapter's opacity, pixels per unit right now
     const S = { W: 0, H: 0, u: 1, hw: 0.5, hh: 0.5, z: null, t: 0, on: false, snd: null, grown: [], sp: [], tx: 0, ty: 0, joy: {}, off: {}, ptr: null, vis: null, lev: 0, cam: null, seenQ: null };
     FL.forEach(sprite); BF.forEach(sprite);
@@ -152,7 +153,7 @@
     }
     const motes = (n, t, col, a, rise, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 3.1 + key) * 2 - 1) * S.hw * 1.05 + Math.sin(t * 0.3 + i) * 0.03, y = ((((hash(i * 7.7 + key) * 2 - 1) - t * rise * (0.5 + hash(i))) % 2 + 3) % 2 - 1) * S.hh * 1.05, r = 0.006 + hash(i * 1.3) * 0.012, tw = 0.5 + 0.5 * Math.sin(t * (0.8 + hash(i) * 1.5) + i * 4); if (!seen(x, y, r * 6)) continue; glow(x, y, r * 6, col, a * (0.3 + tw * 0.7)); E(x, y, r * 0.55, r * 0.55, rgba('#ffffff', 0.5 + tw * 0.4)); } };
     const stars = (n, t, a, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 5.3 + key) * 2 - 1) * S.hw * 1.1, y = -S.hh + hash(i * 9.1 + key) * S.hh * 1.2, tw = 0.45 + 0.55 * Math.sin(t * (0.5 + hash(i) * 1.2) + i * 3); if (seen(x, y, 0.02)) E(x, y, 0.0028 + hash(i * 2.2) * 0.003, null, rgba('#fff8e6', a * tw)); } };
-    function troll(x, y, r, t, o) { if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the troll is drawn in its own pixels, whatever the zoom
+    function troll(x, y, r, t, o) { if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the dog is drawn in its own pixels, whatever the zoom
     function grown(w, t) { for (const f of S.grown) if (f.w === w) { const age = S.rt - f.born, k = age < 0 ? 0 : 1 - Math.pow(1 - clamp(age / 2.6, 0, 1), 3) * Math.cos(clamp(age / 2.6, 0, 1) * 5); flower(f.i, f.x, f.y, f.h, f.rot + Math.sin(t * 0.8 + f.x * 9) * 0.05, k); } }
 
     // ---------------------------------------------------------------- the worlds. Each one draws itself and says where the way inwards is.
@@ -166,10 +167,10 @@
       // hills, soft as pillows
       const hill = (y0, amp, ph, c0, c1) => { const gr = g.createLinearGradient(0, y0 - amp, 0, hh); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.beginPath(); g.moveTo(-hw * 4, hh * 4); for (let k = 0; k <= 40; k++) { const x = -hw * 4 + (k / 40) * hw * 8; g.lineTo(x, y0 + Math.sin(x * 2.2 + ph) * amp + Math.sin(x * 5.1 + ph * 2) * amp * 0.25); } g.lineTo(hw * 4, hh * 4); g.closePath(); g.fill(); };
       hill(hh * 0.22, 0.05, 1, D ? '#bfe3b0' : '#6c5aa6', D ? '#8fcf9a' : '#4b4a8e'); hill(hh * 0.42, 0.04, 3, D ? '#9ad58f' : '#4d5a9a', D ? '#5fb27a' : '#2f4a7c');
-      // a far row of flowers on the hill, and the troll among them
+      // a far row of flowers on the hill, and the dog among them
       const nb = S.P ? 5 : 9; for (let k = 0; k < nb; k++) { const x = -hw + (k + 0.5) / nb * hw * 2 + (hash(k * 3.3) - 0.5) * 0.08, i = STEMMED[(k * 5 + 2) % STEMMED.length]; al(0.92); flower(i, x, hh * 0.46 + hash(k) * 0.03, 0.17 + hash(k * 2.1) * 0.07, Math.sin(t * 0.7 + k * 1.7) * 0.05 + S.tx * 0.06); } al(1);
       const tr = 0.075, tX = -hw * (S.P ? 0.5 : 0.62), tY = hh * 0.4 - tr * 2.3;
-      troll(tX, tY, tr, t, D ? { hat: 'night', walk: 0, wm: 0, wave: 0.6 + 0.4 * Math.sin(t * 2.2), jump: Math.abs(Math.sin(t * 2.2)) * 0.25, lx: 0.4, ly: -0.2 } : { hat: 'night', walk: 0, wm: 0, bl: 0.5, rot: Math.sin(t * 0.7) * 0.04, prop: 'lantern', glow: 0.6 });
+      troll(tX, tY, tr, t, D ? { hat: 'night', walk: 0, wm: 0, wave: 1, jump: Math.abs(Math.sin(t * 2.2)) * 0.18, lx: 0.4, ly: -0.2 } : { hat: 'night', walk: 0, wm: 0, bl: 0.5, rot: Math.sin(t * 0.7) * 0.04, prop: 'lantern', glow: 0.6 });
       hill(hh * 0.7, 0.03, 5, D ? '#6fc27a' : '#2f4a7c', D ? '#3f9a66' : '#1f2f5c');
       motes(S.P ? 12 : 18, t, D ? '#fff6c0' : '#ffe9a0', 0.5, 0.012, 3);
       // the near row: tall flowers from the bottom edge, and the one whose heart is the way in
@@ -225,14 +226,14 @@
       const Rp = S.P ? 0.3 : 0.24, py = Math.min(hh * 0.3, 0.3), spin = t * 0.05;
       flock(w, S.flocks[3], t, false);
       glow(0, py, Rp * 2.4, '#ffe6f2', 0.28);
-      // flowers behind the top first, then the ball, then the troll and the flowers in front
+      // flowers behind the top first, then the ball, then the dog and the flowers in front
       const nf = 11, fh = Rp * 0.85; for (let k = 0; k < nf; k++) { const a = (k / nf) * TAU + spin; flower(STEMMED[k % STEMMED.length], Math.cos(a) * Rp * 0.94, py + Math.sin(a) * Rp * 0.94, fh * (0.8 + hash(k * 3.1) * 0.35), a + Math.PI / 2 + Math.sin(t * 0.7 + k) * 0.06); }
       const gr = g.createRadialGradient(-Rp * 0.35, py - Rp * 0.4, Rp * 0.05, 0, py, Rp); gr.addColorStop(0, '#a8ecc0'); gr.addColorStop(0.55, '#4fb58a'); gr.addColorStop(1, '#1f6f6a'); g.fillStyle = gr; g.beginPath(); g.arc(0, py, Rp, 0, TAU); g.fill();
       for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU + spin * 1.0, c = Math.cos(a); if (c < 0.15) continue; E(Math.sin(a) * Rp * 0.8, py + (hash(k * 2.9) - 0.5) * Rp * 1.1, Rp * 0.16 * c, Rp * 0.1, rgba('#d8f7c8', 0.28)); }
-      const tr = Rp * 0.26, tX = 0, tY = py - Rp - tr * 2.15;
-      troll(tX, tY, tr, t, { hat: 'night', walk: t * 1.6, wm: 0.5, wave: 0.5 + 0.5 * Math.sin(t * 1.3), lx: Math.sin(t * 0.4) * 0.5, ly: -0.3, prop: 'lantern', glow: 0.8 + 0.2 * Math.sin(t * 3) });
+      const tr = Rp * 0.26, tX = 0, tY = py - Rp - tr * 2.25;
+      troll(tX, tY, tr, t, { hat: 'night', walk: t * 1.6, wm: 0.5 * (1 - f), wave: 0.5 + 0.5 * Math.sin(t * 0.5), lx: Math.sin(t * 0.4) * 0.5, ly: -0.3, prop: 'lantern', glow: 0.8 + 0.2 * Math.sin(t * 3) });
       flock(w, S.flocks[3], t, true); grown(w, t);
-      return { x: tX - tr * 1.27, y: tY + tr * 1.32, r: tr * 0.3, col: '#ffe9a8' };
+      return { x: tX + tr * LAN[0] * 0.98, y: tY + tr * LAN[1], r: tr * 0.13, col: '#ffe9a8' };
     }
     // 4: inside the lantern's light: a slow wheel of flowers and wings
     function wheel(w, t, f) {

@@ -5,7 +5,7 @@
  * the ice, white with rime. Dark shapes move underneath. Rub the rime away with the cursor
  * or a finger and you get a window into the water: fish gather under it to look back at you,
  * jellyfish glow, a Viking ship lies on the bottom with an octopus in a helmet on its deck,
- * the troll swims up in its diving bell and wipes a window from below, and something very
+ * the dog swims up in its diving mask and wipes a window from below, and something very
  * long takes a very long time to pass. The rime grows back. Knock and the fish scatter.
  * Press and hold and the ice cracks, then breaks: a seal comes up for air, or a fish jumps.
  * At the end the whole lake breaks up into light.
@@ -16,11 +16,11 @@
  *
  * Contract
  *   BB_CHAPTERS.ice.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
- *   env  { seed, reduce, audio() -> { ac, out } | null, troll(g, x, y, r, t, o) | null }
- *   The troll is drawn by chapters/troll.js (BB_TROLL) when it is loaded: here as a diver with a mask and an air tank.
+ *   env  { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
+ *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here as a diver with a mask, an air tank and flippers.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/ice/: they play backwards while
  *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
- *        troll takes the options of trollFig in index.html (lx, ly, bl, wave, swim, dive).
+ *        dog takes the options listed in chapters/dog.js (lx, ly, bl, wave, swim, reach).
  *   st   { W, H, t, dt, q, A, px, py }
  *        px, py  the cursor, or the finger while it touches; px < -999 when there is neither
  *        the rest as in chapters/hush.js
@@ -55,7 +55,7 @@
     const seed = ((env.seed | 0) || 1234) ^ 0x2c1b3c6d, R = rng(seed), reduce = !!env.reduce;
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
-    const TROLL = (typeof window !== 'undefined' && window.BB_TROLL && window.BB_TROLL.draw) || env.troll || null;
+    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { cool: sprite(hex('#bff4ff')), pink: sprite(hex('#ffb8e6')), warm: sprite(hex('#ffe08a')), white: sprite(hex('#ffffff')), sand: sprite(hex('#d8c79a')) }, BRUSH = sprite(hex('#ffffff'), true);
@@ -326,14 +326,14 @@
       for (const j of jellies) { const y = sy(j.wy, PJ); if (y > -u * 0.3 && y < H + u * 0.3) jelly(j.x * W + Math.sin(t * 0.2 + j.ph) * u * 0.03, y, j.r * u, t, j); }
       g.fillStyle = css(wc, 0.2); g.fillRect(0, 0, W, H);
       for (const o of props) { const y = sy(o.wy, PB); if (y > -u * 0.15 && y < H + u * 0.15) prop(o, o.x * W, y, u * 0.03 * o.s, t); }
-      // ---- the bottom: a ship, and the troll who came to look
+      // ---- the bottom: a ship, and the dog who came to look
       { const y = sy(at(0.46, PB), PB); if (y > -u && y < H + u) ship(W * (P ? 0.5 : 0.56), y, u * (P ? 0.7 : 0.78), t, has ? [clamp((st.px - W * 0.4) / (W * 0.3), -1, 1), clamp((st.py - y) / (H * 0.3), -1, 1)] : [0, -0.4]); }
       let trollAt = null;
       { const y = sy(at(0.2, 0.93), 0.93), x = W * (P ? 0.36 : 0.3), on = sstep(0.07, 0.13, q) * (1 - sstep(0.33, 0.4, q));
         if (on > 0.01 && y > -u * 0.3 && y < H + u * 0.3) {
-          const r = u * 0.062 * (0.75 + 0.25 * on), bob = Math.sin(t * 1.4) * u * 0.008; trollAt = [x, y + bob, r, on];
+          const r = u * 0.07 * (0.75 + 0.25 * on), bob = Math.sin(t * 1.4) * u * 0.008; trollAt = [x, y + bob, r, on];
           if (S.trBl > 0) S.trBl = Math.max(0, S.trBl - dt * 6); else if (R() < dt * 0.35) S.trBl = 1;
-          // a diver: wetsuit, mask, an air tank on its back and flippers; one hand rubs the ice from below
+          // a diver: mask, an air tank on its back and flippers; one paw rubs the ice from below
           const hx = x + r * 1.5 + Math.cos(t * 5) * r * 0.5, hy = y + bob - r * 0.9 + Math.sin(t * 5) * r * 0.5;
           if (TROLL) { al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
           // it wipes a window from underneath, so even a reader who only scrolls sees how it is done
