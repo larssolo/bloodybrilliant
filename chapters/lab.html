@@ -29,8 +29,9 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   <canvas class="cv" id="cv" role="img" aria-label="Chapter lab"></canvas>
   <div class="grain"></div><div class="paper"></div>
 </div>
-<div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><div class="bar"><i id="bar"></i></div><span id="read"></span></div>
+<div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><div class="bar"><i id="bar"></i></div><span id="read"></span><span id="pick"></span></div>
 <script src="hush.js"></script>
+<script src="ice.js"></script>
 <script>
 /*
  * Chapter lab: runs one chapter module on its own, with the film look of the story on top.
@@ -79,14 +80,18 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
 
   const LEN = 3200; // px of wheel for one chapter
   st.addEventListener('wheel', (e) => { e.preventDefault(); S.qT = clamp(S.qT + (e.deltaY + e.deltaX) / LEN, 0, 1); }, { passive: false });
-  st.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { S.px = e.clientX; S.py = e.clientY; } else if (S.touchY != null) { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
+  // as in the story: a mouse only points, a finger both points and scrolls
+  const touch = (e) => e.pointerType !== 'mouse';
+  st.addEventListener('pointermove', (e) => { if (touch(e) && S.touchY == null) return; S.px = e.clientX; S.py = e.clientY; if (touch(e)) { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
   st.addEventListener('pointerleave', () => { S.px = S.py = -9999; });
-  st.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { S.touchY = e.clientY; S.moved = false; S.downX = e.clientX; S.downY = e.clientY; } else if (ch) ch.down(e.clientX, e.clientY); });
-  st.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { if (ch && Math.hypot(e.clientX - S.downX, e.clientY - S.downY) < 10) ch.down(e.clientX, e.clientY); S.touchY = null; } });
+  st.addEventListener('pointerdown', (e) => { if (touch(e)) S.touchY = e.clientY; S.px = e.clientX; S.py = e.clientY; if (ch) ch.down(e.clientX, e.clientY); });
+  const release = (e) => { if (ch && ch.up) ch.up(e.clientX, e.clientY); if (touch(e)) { S.touchY = null; S.px = S.py = -9999; } };
+  st.addEventListener('pointerup', release); st.addEventListener('pointercancel', release);
   window.addEventListener('keydown', (e) => { const k = { ArrowDown: 0.04, ArrowRight: 0.04, PageDown: 0.15, ' ': 0.15, ArrowUp: -0.04, ArrowLeft: -0.04, PageUp: -0.15, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); S.qT = clamp(S.qT + k, 0, 1); } });
   window.addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; S.tx = clamp(e.gamma / 35, -1, 1); S.ty = clamp((e.beta - 45) / 35, -1, 1); });
 
   const bar = document.getElementById('bar'), read = document.getElementById('read');
+  for (const k of Object.keys(window.BB_CHAPTERS || {})) if (k !== id) { const a = document.createElement('a'); a.href = '?c=' + k; a.textContent = k.toUpperCase(); a.style.cssText = 'color:inherit;margin-left:10px'; a.addEventListener('pointerdown', (e) => e.stopPropagation()); document.getElementById('pick').appendChild(a); }
   function frame(now) {
     const dt = Math.min(0.05, (now - (S.last || now)) / 1000) || 0.016; S.last = now; S.t += dt;
     const pq = S.q; S.q += (S.qT - S.q) * Math.min(1, dt * 7); S.sv = (S.q - pq) / dt;

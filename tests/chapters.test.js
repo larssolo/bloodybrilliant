@@ -50,6 +50,10 @@ for (const file of files) {
         for (let i = 0; i < 400; i++) step(0.5, { px: W * 0.5, py: H * 0.5 });          // hold still: everything comes out
         ch.down(W * 0.5, H * 0.5);                                                       // a tap scares it away again
         for (let i = 0; i < 60; i++) step(0.5, { px: W * (0.1 + (i % 2) * 0.8), py: H * 0.4, sv: 0.6 });
+        ch.down(W * 0.4, H * 0.6);                                                       // press and hold, then let go
+        for (let i = 0; i < 60; i++) step(0.3, { px: W * 0.4, py: H * 0.6 });
+        if (ch.up) ch.up(W * 0.4, H * 0.6);
+        for (let i = 0; i < 60; i++) step(0.3 + i / 100, { px: W * 0.4, py: H * 0.6 });
         for (let i = 0; i < 30; i++) step(0.5, { A: i / 30 });                           // cross-fade
         step(0.5, { A: 0 });
         ch.dispose();
