@@ -34,6 +34,7 @@
   const TAU = Math.PI * 2;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mix = (a, b, t) => a + (b - a) * t;
+  const TEMPO = 0.55; // the theatre is unhurried: every puppet, wave and wing moves at about half speed
   const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -190,11 +191,11 @@
       const key = o.id, st = S.acts[key] || (S.acts[key] = { a: 0, said: 0 });
       // the light excites it; a tap sets it off
       const sx = S.lx + (x - S.lx) * S.mag[0], sy = S.ly + (y - s - S.ly) * S.mag[0], near = Math.hypot(S.px - sx, S.py - sy) < s * 2.6 && S.has;
-      st.a = Math.max(near ? Math.min(1, st.a + S.dt * 3) : 0, st.a - S.dt * 0.9, S.big * 0.6); o.sx = sx; o.sy = sy; o.sr = s * 1.6;
+      st.a = Math.max(near ? Math.min(0.6, st.a + S.dt * 1.5) : 0, st.a - S.dt * 0.6, S.big * 0.45); o.sx = sx; o.sy = sy; o.sr = s * 1.6;
       if (near && st.said <= 0) { st.said = 1.2; note(o.id | 0, 0.03); } st.said -= S.dt;
       const a = st.a, air = o.kind === 'bird' || o.kind === 'butterfly' || o.kind === 'star' || o.kind === 'fish', hopk = o.kind === 'rabbit' ? Math.pow(Math.abs(Math.sin(t * 1.6 + o.ph)), 6) * 0.35 : 0;
       const jump = (a * Math.abs(Math.sin(t * 9 + o.ph)) * 0.5 + hopk) * s, rot = Math.sin(t * 1.2 + o.ph) * 0.05 + S.sway * (air ? 0.5 : 0.3) + (st.spin > 0 ? (1 - st.spin) * TAU * (o.dir || 1) : 0), py = y - jump + (air ? Math.sin(t * 1.4 + o.ph) * s * 0.25 : 0);
-      if (st.spin > 0) st.spin = Math.max(0, st.spin - S.dt * 1.6);
+      if (st.spin > 0) st.spin = Math.max(0, st.spin - S.dt * 0.9);
       ink(); line(Math.max(1.2, s * 0.07), [x, py - (air ? 0 : s * 0.3), x + S.sway * s * 2 + (o.lean || 0) * s, S.H + 20]);
       c.save(); c.translate(x, py); c.rotate(rot); c.scale((o.dir || 1) * s, s); PUP[o.kind](t + o.ph * 3, a, clamp((S.px - sx) / (s * 6), -1, 1)); c.restore();
     }
@@ -202,29 +203,29 @@
     // ---------------------------------------------------------------- the frame
     const PM = 0.8, PFAR = 0.3; // how fast the middle and far rows wind past, compared with the front row
     function draw(g_, st) {
-      g = g_; const W = st.W, H = st.H, t = st.t, q = clamp(st.q, 0, 1), dt = clamp(st.dt || 0.016, 0.001, 0.05);
+      g = g_; const W = st.W, H = st.H, rt = st.t, t = rt * TEMPO, q = clamp(st.q, 0, 1), dt = clamp(st.dt || 0.016, 0.001, 0.05);
       GA = st.A == null ? 1 : clamp(st.A, 0, 1);
       if (GA <= 0.003) { S.hold = false; S.tap = null; return; }
       if (W !== S.W || H !== S.H) setup(W, H);
       S.on = S.on || GA > 0.3;
       const u = S.u, cu = S.cu, P = S.P, has = st.px > -999, tx = clamp(st.tx || 0, -1, 1), ty = clamp(st.ty || 0, -1, 1);
-      S.t = t; S.dt = dt; S.q = q; S.has = has; S.px = st.px; S.py = st.py;
-      const D = W * (P ? 8 : 6.5), cam = q * D, dc = S.cam == null || Math.abs(cam - S.cam) > W * 0.5 ? 0 : cam - S.cam; S.cam = cam;
+      S.t = rt; S.dt = dt; S.q = q; S.has = has; S.px = st.px; S.py = st.py;
+      const D = W * (P ? 7 : 5.6), camT = q * D, jumped = S.cam == null || Math.abs(camT - S.cam) > W * 0.5, cam = jumped || reduce ? camT : S.cam + (camT - S.cam) * Math.min(1, dt * 3.2), dc = jumped ? 0 : cam - S.cam; S.cam = cam; // the paper glides after the scroll, it is never yanked
       // scroll fast, or tilt the phone, and everything sways on its stick
-      S.vel += (dc / dt - S.vel) * Math.min(1, dt * 8); S.sway += (clamp(-S.vel / (cu * 2.4), -0.6, 0.6) + tx * 0.4 - S.sway) * Math.min(1, dt * 5);
+      S.vel += (dc / dt - S.vel) * Math.min(1, dt * 5); S.sway += (clamp(-S.vel / (cu * 4.5), -0.3, 0.3) + tx * 0.3 - S.sway) * Math.min(1, dt * 2.2);
       const end = sstep(0.9, 0.98, q);
       // the lantern: under the finger, or swinging on its own; closer while you hold
       if (S.tap && (!has || Math.hypot(st.px - S.tap.x, st.py - S.tap.y) > 16)) S.tap = null;
-      if (S.tap && !S.sawUp && t - S.tap.t > 0.22) { const p = S.tap; S.tap = null; act(p.x, p.y); }
-      if (S.tap && S.sawUp && t - S.tap.t > 0.3 && !S.hold) { S.hold = true; S.holdT = t; S.tap = null; smp('loom', 0.5); pluck(65.4, 0.12); }
-      if (S.hold && (!has || t - S.holdT > 6)) S.hold = false;
-      const fl = reduce ? 0 : Math.sin(t * 13) * Math.sin(t * 7.3) * 0.012;
+      if (S.tap && !S.sawUp && rt - S.tap.t > 0.22) { const p = S.tap; S.tap = null; act(p.x, p.y); }
+      if (S.tap && S.sawUp && rt - S.tap.t > 0.3 && !S.hold) { S.hold = true; S.holdT = rt; S.tap = null; smp('loom', 0.5); pluck(65.4, 0.12); }
+      if (S.hold && (!has || rt - S.holdT > 6)) S.hold = false;
+      const fl = reduce ? 0 : Math.sin(t * 13) * Math.sin(t * 7.3) * 0.006;
       const lxT = has ? st.px : W * (0.5 + 0.2 * Math.sin(t * 0.37) + tx * 0.32), lyT = has ? st.py : H * (0.42 + 0.07 * Math.sin(t * 0.53) + ty * 0.2);
       if (S.lx < 0) { S.lx = lxT; S.ly = lyT; }
-      S.lx += (clamp(lxT, 0, W) - S.lx) * Math.min(1, dt * 9); S.ly += (clamp(lyT, 0, H) - S.ly) * Math.min(1, dt * 9);
-      S.lz += ((S.hold ? 0.6 : 1) - S.lz) * Math.min(1, dt * (S.hold ? 2.2 : 5));
+      S.lx += (clamp(lxT, 0, W) - S.lx) * Math.min(1, dt * 3.5); S.ly += (clamp(lyT, 0, H) - S.ly) * Math.min(1, dt * 3.5);
+      S.lz += ((S.hold ? 0.6 : 1) - S.lz) * Math.min(1, dt * (S.hold ? 1.4 : 2.5));
       const lz = S.lz + fl, mag = S.mag = DEPTH.map((d) => lz / (lz - d)), lx = S.lx, ly = S.ly;
-      S.big += (end - S.big) * Math.min(1, dt * 2);
+      S.big += (end - S.big) * Math.min(1, dt * 1.2);
 
       // where things are: front-row world x for a spot at screen fraction sx when the chapter is at q0
       const GY = S.GY = H - cu * 0.16, X = (q0, sx) => sx * W + D * q0, seaA = X(0.4, 1.02), seaB = X(0.8, -0.02);
@@ -298,7 +299,7 @@
       waves(1);
       // the company that lives on the paper, and the puppets you have added
       for (const o of company) { const x = X(o.q, o.x) - cam; if (x > -cu * 0.4 && x < W + cu * 0.4) puppet(o, x, gy(x + cam) - cu * 0.004, cu * o.s, t); }
-      for (let i = S.spawned.length - 1; i >= 0; i--) { const o = S.spawned[i], x = o.wx - cam, age = t - o.born; if (o.gone) { o.gone += dt; if (o.gone > 0.6) { S.spawned.splice(i, 1); continue; } } if (x < -cu * 0.5 || x > W + cu * 0.5) continue; const rise = age < 0.6 ? back(Math.max(0.01, age / 0.6)) : 1, sink = o.gone ? o.gone / 0.6 : 0; puppet(o, x, mix(H + o.s * 2, o.y, rise) + sink * (H - o.y + o.s * 2), o.s, t); }
+      for (let i = S.spawned.length - 1; i >= 0; i--) { const o = S.spawned[i], x = o.wx - cam, age = rt - o.born; if (o.gone) { o.gone += dt; if (o.gone > 0.6) { S.spawned.splice(i, 1); continue; } } if (x < -cu * 0.5 || x > W + cu * 0.5) continue; const rise = age < 0.6 ? back(Math.max(0.01, age / 0.6)) : 1, sink = o.gone ? o.gone / 0.6 : 0; puppet(o, x, mix(H + o.s * 2, o.y, rise) + sink * (H - o.y + o.s * 2), o.s, t); }
       waves(2);
       // the ground itself, with grass and flowers of coloured film
       ink(); c.beginPath(); c.moveTo(-10, H + 10); for (let x = -10; x <= W + 10; x += 10) c.lineTo(x, gy(x + cam)); c.lineTo(W + 10, H + 10); c.closePath(); c.fill();
