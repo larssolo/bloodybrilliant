@@ -84,6 +84,9 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   const touch = (e) => e.pointerType !== 'mouse';
   st.addEventListener('pointermove', (e) => { if (touch(e) && S.touchY == null) return; S.px = e.clientX; S.py = e.clientY; if (touch(e)) { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
   st.addEventListener('pointerleave', () => { S.px = S.py = -9999; });
+  // phones only hand out their tilt after a touch has asked for it
+  let asked = false; const askTilt = () => { if (asked) return; asked = true; try { const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {}); } catch (er) {} };
+  st.addEventListener('pointerup', askTilt);
   st.addEventListener('pointerdown', (e) => { if (touch(e)) S.touchY = e.clientY; S.px = e.clientX; S.py = e.clientY; if (ch) ch.down(e.clientX, e.clientY); });
   const release = (e) => { if (ch && ch.up) ch.up(e.clientX, e.clientY); if (touch(e)) { S.touchY = null; S.px = S.py = -9999; } };
   st.addEventListener('pointerup', release); st.addEventListener('pointercancel', release);
