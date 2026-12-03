@@ -105,7 +105,7 @@
       const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.6; const wind = ac.createGain(); wind.gain.value = 0; ns.connect(bp); bp.connect(wind); wind.connect(out); ns.start();
       const low = ac.createOscillator(); low.type = 'sine'; low.frequency.value = 55; const lowG = ac.createGain(); lowG.gain.value = 0; low.connect(lowG); lowG.connect(out); low.start();
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'hush', bed: env.bed !== false, sfx: ['owl', 'poof', 'flower', 'crystal', 'wings', 'squeak', 'giant'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'hush', bed: env.bed !== false, sfx: ['owl', 'poof', 'flower', 'crystal', 'wings', 'squeak', 'giant', 'dog/yip', 'dog/pant'] }) : null;
       S.snd = { ac, out, pad, wind, bp, lowG, nb, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); ns.stop(); low.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -683,7 +683,7 @@
     function up(x, y) { const q = S.tap; S.tap = null; if (q && Math.hypot(x - q.x, y - q.y) < 14) act(q.x, q.y); }
     function act(x, y) {
       const G = S.geo; if (!G) return;
-      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
+      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('dog/yip', 0.4, { rate: 0.95 + R() * 0.15 })) { smp('dog/pant', 0.3, { delay: 0.6 }); return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
       if (y < G.mY(x) - G.cu * 0.02) {
         S.big.push({ x, y, r: G.cu * (0.05 + R() * 0.04), rot: R() * TAU, vr: (R() - 0.5) * 0.9, born: S.t, sd: R() * 99 }); if (S.big.length > 18) S.big.shift();
         burst(x, y, 6); if (!smp('crystal', 0.4, { rate: 0.85 + R() * 0.5 })) { blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); } return;

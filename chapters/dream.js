@@ -93,7 +93,7 @@
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'dream', bed: env.bed !== false, sfx: ['bloom', 'flutter', 'dive', 'chime', 'drop', 'dawn'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'dream', bed: env.bed !== false, sfx: ['bloom', 'flutter', 'dive', 'chime', 'drop', 'dawn', 'dog/sniff', 'dog/yip', 'dog/whine'] }) : null;
       S.snd = { ac, out, tape, stop() { try { if (tape) tape.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -153,7 +153,7 @@
     }
     const motes = (n, t, col, a, rise, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 3.1 + key) * 2 - 1) * S.hw * 1.05 + Math.sin(t * 0.3 + i) * 0.03, y = ((((hash(i * 7.7 + key) * 2 - 1) - t * rise * (0.5 + hash(i))) % 2 + 3) % 2 - 1) * S.hh * 1.05, r = 0.006 + hash(i * 1.3) * 0.012, tw = 0.5 + 0.5 * Math.sin(t * (0.8 + hash(i) * 1.5) + i * 4); if (!seen(x, y, r * 6)) continue; glow(x, y, r * 6, col, a * (0.3 + tw * 0.7)); E(x, y, r * 0.55, r * 0.55, rgba('#ffffff', 0.5 + tw * 0.4)); } };
     const stars = (n, t, a, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 5.3 + key) * 2 - 1) * S.hw * 1.1, y = -S.hh + hash(i * 9.1 + key) * S.hh * 1.2, tw = 0.45 + 0.55 * Math.sin(t * (0.5 + hash(i) * 1.2) + i * 3); if (seen(x, y, 0.02)) E(x, y, 0.0028 + hash(i * 2.2) * 0.003, null, rgba('#fff8e6', a * tw)); } };
-    function troll(x, y, r, t, o) { if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the dog is drawn in its own pixels, whatever the zoom
+    function troll(x, y, r, t, o) { if (!S.nest) S.dogAt = [x, y + r, r * 1.9, o && o.bl ? 0 : 1]; if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the dog is drawn in its own pixels, whatever the zoom
     function grown(w, t) { for (const f of S.grown) if (f.w === w) { const age = S.rt - f.born, k = age < 0 ? 0 : 1 - Math.pow(1 - clamp(age / 2.6, 0, 1), 3) * Math.cos(clamp(age / 2.6, 0, 1) * 5); flower(f.i, f.x, f.y, f.h, f.rot + Math.sin(t * 0.8 + f.x * 9) * 0.05, k); } }
 
     // ---------------------------------------------------------------- the worlds. Each one draws itself and says where the way inwards is.
@@ -277,7 +277,7 @@
       g.save(); g.translate(W / 2, H / 2); g.scale(u, u); g.lineJoin = 'round';
       // the outer world, and where its way in is
       const Rfull = Math.hypot(hw, hh) * 1.06;
-      g.save(); K = u * dpr; S.vis = null; al(1);
+      g.save(); K = u * dpr; S.vis = null; S.dogAt = null; al(1);
       // first find the way in (worlds answer after drawing, so the outer one is drawn with last frame's camera: it moves slowly enough)
       const P = S.cam && S.cam.lev === lev ? S.cam.P : { x: 0, y: 0, r: 0.1 };
       const Z = Rfull / Math.max(0.005, P.r), s = Math.pow(Z, f), c = sstep(0, 0.55, f), ox = P.x * c + S.tx * 0.012 * (1 - f), oy = P.y * c + S.ty * 0.012 * (1 - f);
@@ -289,8 +289,8 @@
       // the next world, already there inside the way in
       const cx = (Pn.x - ox) * s, cy = (Pn.y - oy) * s, cr = Pn.r * s, show = Pn.glass ? Math.max(0.9, f) : sstep(0.03, 0.4, f), pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
       if (show > 0.01 && cr > 0.002) {
-        g.save(); g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.clip(); g.translate(cx, cy); const k = cr / Rfull; g.scale(k, k); K = u * dpr * k; S.vis = null; const keep = S.ptr; S.ptr = null;
-        if (show < 1) { g.globalAlpha = 1; } const GA0 = GA; GA = GA0 * show; al(1); WORLDS[lev + 1](lev + 1, t, 0); GA = GA0; S.ptr = keep; g.restore();
+        g.save(); g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.clip(); g.translate(cx, cy); const k = cr / Rfull; g.scale(k, k); K = u * dpr * k; S.vis = null; const keep = S.ptr; S.ptr = null; S.nest = true;
+        if (show < 1) { g.globalAlpha = 1; } const GA0 = GA; GA = GA0 * show; al(1); WORLDS[lev + 1](lev + 1, t, 0); GA = GA0; S.ptr = keep; S.nest = false; g.restore();
       }
       // the rim of the way in: a soft ring of light, glass where it is a drop
       { const a = (Pn.glass ? 0.5 : 0.25 + 0.2 * pulse * (1 - f)) * (1 - sstep(0.75, 1, f)), r0 = cr * 1.9, gr = g.createRadialGradient(cx, cy, cr * 0.55, cx, cy, r0); gr.addColorStop(0, rgba(Pn.col, 0)); gr.addColorStop(0.42, rgba(Pn.col, a * (0.5 + f * 0.5))); gr.addColorStop(0.5, rgba('#ffffff', a)); gr.addColorStop(1, rgba(Pn.col, 0)); al(1); g.fillStyle = gr; g.fillRect(cx - r0, cy - r0, r0 * 2, r0 * 2);
@@ -318,6 +318,7 @@
       const burst = (col) => { const sx = (x - S.W / 2) / S.u, sy = (y - S.H / 2) / S.u; if (!reduce) for (let k = 0; k < 10; k++) { const a = R() * TAU, v = 0.03 + R() * 0.06; S.sp.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.02, r: 0.004 + R() * 0.005, l: 1, d: 1.4 + R() * 1.2, c: col }); } };
       const list = (S.flocks[w] || []).map((b, k) => [b.X, b.Y, b.s, w * 100 + k]).concat(w === 4 ? S.ringB : []);
       for (const b of list) if (b && b[0] != null && Math.hypot(wx - b[0], wy - b[1]) < b[2] * 0.75) { S.joy[b[3]] = 1; burst('#cfeaff'); if (!smp('flutter', 0.4, { rate: 0.9 + R() * 0.25 })) bell(SCALE[n] * 2, 0.04); smp('chime', 0.22, { rate: [1, 1.125, 1.25, 1.5][n % 4], delay: 0.15 }); return; }
+      if (S.dogAt && Math.hypot(wx - S.dogAt[0], wy - S.dogAt[1]) < S.dogAt[2]) { burst('#ffd0dc'); if (S.dogAt[3]) smp('dog/yip', 0.35, { rate: 1.05 }); else smp('dog/sniff', 0.4, { rate: 0.85 }) || smp('dog/whine', 0.2); return; } // pat the dog: a sleepy snuffle, or a glad yip
       if (S.grown.length >= 22) S.grown.shift();
       const i = STEMMED[(R() * STEMMED.length) | 0]; S.grown.push({ w, i, x: wx, y: wy + 0.05 / cam.s, h: (0.2 + R() * 0.12) / cam.s, rot: (R() - 0.5) * 0.3, born: S.rt });
       burst('#fff3b0'); if (!smp('bloom', 0.4, { rate: [1, 1.125, 1.25, 1.5, 0.75][n % 5] })) { bell(SCALE[n], 0.06); bell(SCALE[(n + 2) % 8], 0.04, 0.12); }

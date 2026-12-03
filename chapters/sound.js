@@ -11,6 +11,7 @@
  *     it and reversed when you scroll back over it: see cross()
  *
  *   const snd = BB_SOUND.create(ac, out, { dir: 'hush', bed: true, sfx: ['owl', 'poof'] })
+ *       (an effect named with a folder, like 'dog/woof', is shared: it comes from assets/audio/dog/)
  *   snd.step(sv, dt, A, tone)   every frame: scroll speed (chapters/s), chapter opacity, and how
  *                               open the bed sounds (0 muffled .. 1 bright)
  *   snd.play(name, vol, o)      an effect; o = { rate, delay, rev }. Returns false while the file
@@ -42,7 +43,7 @@
     let dead = false, whirr = null;
     bed.g.gain.value = 0.0001; bed.lp.type = 'lowpass'; bed.lp.frequency.value = 18000; bed.lp.Q.value = 0.3; bed.g.connect(bed.lp); bed.lp.connect(bus);
     if (spec.bed && typeof fetch === 'function') load(ac, dir + 'bed.mp3').then((b) => { if (!dead) bed.buf = b; }).catch(() => {});
-    if (typeof fetch === 'function') for (const name of spec.sfx || []) { fx[name] = { buf: null, rev: null }; load(ac, dir + name + '.mp3').then((b) => { if (!dead) fx[name].buf = b; }).catch(() => {}); }
+    if (typeof fetch === 'function') for (const name of spec.sfx || []) { fx[name] = { buf: null, rev: null }; load(ac, (name.indexOf('/') < 0 ? dir : BASE) + name + '.mp3').then((b) => { if (!dead) fx[name].buf = b; }).catch(() => {}); }
 
     function bedSource(d) {
       const buf = d > 0 ? bed.buf : bed.rev; if (!buf) return;

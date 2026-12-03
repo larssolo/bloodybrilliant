@@ -67,7 +67,7 @@
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
       const dr = ac.createGain(); dr.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; dr.connect(lp); lp.connect(out);
       const osc = [65.4, 98, 130.8].map((f, i) => { const o = ac.createOscillator(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1) * 6; o.connect(dr); o.start(); return o; });
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'shadow', bed: env.bed !== false, sfx: ['pop', 'spin', 'dragon', 'whale', 'splash', 'loom', 'cheer', 'giant'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'shadow', bed: env.bed !== false, sfx: ['pop', 'spin', 'dragon', 'whale', 'splash', 'loom', 'cheer', 'dog/bigwoof'] }) : null;
       S.snd = { ac, out, dr, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -331,7 +331,7 @@
         s.tape.step(st.sv, dt, GA, 0.55 + S.lz * 0.45 - (S.hold ? 0.3 : 0));
         let k = s.tape.cross('whale', q, 0.46); if (k) s.tape.play('whale', 0.5, { rev: k < 0, gap: 3000 });
         k = s.tape.cross('dragon', q, 0.83); if (k) s.tape.play('dragon', 0.55, { rev: k < 0, gap: 3000 });
-        k = s.tape.cross('giant', q, 0.94); if (k) { s.tape.play('giant', 0.6, { rev: k < 0, gap: 3000 }); s.tape.play('cheer', 0.4, { rev: k < 0, delay: k > 0 ? 0.9 : 0, gap: 3000 }); }
+        k = s.tape.cross('giant', q, 0.94); if (k) { s.tape.play('dog/bigwoof', 0.6, { rev: k < 0, gap: 3000 }); s.tape.play('cheer', 0.4, { rev: k < 0, delay: k > 0 ? 0.9 : 0, gap: 3000 }); }
       }
     }
     // the company: where each one stands when the chapter is at q, as a fraction of the screen

@@ -89,7 +89,7 @@
       const wind = band(380, 0.5), rub = band(2400, 2.2);
       const deep = ac.createGain(); deep.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; deep.connect(lp); lp.connect(out);
       const osc = [98, 146.83, 220].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = (i - 1) * 5; o.connect(deep); o.start(); return o; });
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'ice', bed: env.bed !== false, sfx: ['knock', 'crack', 'break', 'seal', 'serpent', 'bubbles', 'fish', 'finale'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'ice', bed: env.bed !== false, sfx: ['knock', 'crack', 'break', 'seal', 'serpent', 'bubbles', 'fish', 'finale', 'dog/woof', 'dog/yip'] }) : null;
       S.snd = { ac, out, nb, wind, rub, deep, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); wind.n.stop(); rub.n.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -177,7 +177,8 @@
       for (let i = 0; i < (reduce ? 6 : 16); i++) { const a = R() * TAU, v = u * (0.15 + R() * 0.5); S.drops.push({ x: p.x, y: p.wy - S.surf, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0, m: 0.5 + R() * 0.5 }); }
       if (!smp('break', 0.65)) { hiss(0.6, 0.2, 900, 220); pew(1.4); } blip(140, 0.4, 0.12, 'sine', 60);
     }
-    function down(x, y) { S.on = true; if (S.surf == null) return; S.press = { x, y, wy: y + S.surf, t: 0, cr: makeCracks(9, 5, 0.42), said: 0 }; }
+    function down(x, y) { S.on = true; if (S.surf == null) return; if (S.dogAt && Math.hypot(x - S.dogAt[0], y - S.dogAt[1]) < S.dogAt[2]) smp('dog/woof', 0.3, { rate: 0.8, gap: 500 }); // a woof from under the ice
+      S.press = { x, y, wy: y + S.surf, t: 0, cr: makeCracks(9, 5, 0.42), said: 0 }; }
     function up() {
       const p = S.press; if (!p) return; S.press = null;
       if (p.t < 0.25) knock(p.x, p.y);
@@ -335,7 +336,7 @@
           if (S.trBl > 0) S.trBl = Math.max(0, S.trBl - dt * 6); else if (R() < dt * 0.35) S.trBl = 1;
           // a diver: mask, an air tank on its back and flippers; one paw rubs the ice from below
           const hx = x + r * 1.5 + Math.cos(t * 5) * r * 0.5, hy = y + bob - r * 0.9 + Math.sin(t * 5) * r * 0.5;
-          if (TROLL) { al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
+          if (TROLL) { S.dogAt = on > 0.5 ? [x, y + bob + r, r * 1.9] : null; al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
           // it wipes a window from underneath, so even a reader who only scrolls sees how it is done
           if (on > 0.6) { wipe(hx, hy, hx + 1, hy + 1, u * 0.07, 0.1 * (dt * 60)); wipe(x, y - r * 0.2, x + 1, y - r * 0.2, u * 0.15, 0.07 * (dt * 60)); wipe(x, y + r * 1.7, x + 1, y + r * 1.7, u * 0.15, 0.07 * (dt * 60)); }
           S.peek -= dt; if (S.peek <= 0) { S.peek = 0.7; if (S.on) { smp('bubbles', 0.18, { rate: 0.9 + R() * 0.3, gap: 2600 }); blip(1500 + R() * 500, 0.09, 0.02, 'sine', 900); } }

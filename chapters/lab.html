@@ -36,11 +36,12 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
 <script src="ice.js"></script>
 <script src="shadow.js"></script>
 <script src="dream.js"></script>
+<script src="scribble.js"></script>
 <script>
 /*
  * Chapter lab: runs one chapter module on its own, with the film look of the story on top.
  * Scroll, swipe or use the arrow keys to move through the chapter.
- *   ?c=hush   which chapter (hush, ice, shadow, dream)          ?q=0.5   start position (0..1)
+ *   ?c=hush   which chapter (hush, ice, shadow, dream, scribble)          ?q=0.5   start position (0..1)
  *   ?seed=7   world seed             ?calm=12 force the seconds of stillness (screenshots, tests)
  *   ?ui=0     hide the dev strip     ?film=0  raw canvas without grain
  * SOUND switches on the chapter's music and effects; scroll back and they play backwards, as in the story.
@@ -70,12 +71,16 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   st.addEventListener('wheel', (e) => { e.preventDefault(); S.qT = clamp(S.qT + (e.deltaY + e.deltaX) / LEN, 0, 1); }, { passive: false });
   // as in the story: a mouse only points, a finger both points and scrolls
   const touch = (e) => e.pointerType !== 'mouse';
-  st.addEventListener('pointermove', (e) => { if (touch(e) && S.touchY == null) return; S.px = e.clientX; S.py = e.clientY; if (touch(e)) { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
+  // a chapter you draw in (drag: true) shares the finger: a swipe that starts up or down scrolls, one that starts sideways draws
+  st.addEventListener('pointermove', (e) => { if (touch(e) && S.touchY == null) return;
+    if (touch(e) && S.mode === 'wait') { if (Math.hypot(e.clientX - S.sx, e.clientY - S.sy) < 10) return; S.mode = Math.abs(e.clientX - S.sx) > Math.abs(e.clientY - S.sy) ? 'draw' : 'scroll'; if (S.mode === 'scroll' && ch && ch.cancel) ch.cancel(); }
+    if (touch(e) && S.mode === 'scroll') { S.px = S.py = -9999; S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; return; }
+    S.px = e.clientX; S.py = e.clientY; if (touch(e) && S.mode !== 'draw') { S.qT = clamp(S.qT + (S.touchY - e.clientY) / (LEN * 0.45), 0, 1); S.touchY = e.clientY; } });
   st.addEventListener('pointerleave', () => { S.px = S.py = -9999; });
   // phones only hand out their tilt after a touch has asked for it
   let asked = false; const askTilt = () => { if (asked) return; asked = true; try { const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {}); } catch (er) {} };
   st.addEventListener('pointerup', askTilt);
-  st.addEventListener('pointerdown', (e) => { if (touch(e)) S.touchY = e.clientY; S.px = e.clientX; S.py = e.clientY; if (ch) ch.down(e.clientX, e.clientY); });
+  st.addEventListener('pointerdown', (e) => { if (touch(e)) { S.touchY = e.clientY; S.sx = e.clientX; S.sy = e.clientY; S.mode = ch && ch.drag ? 'wait' : 'both'; } S.px = e.clientX; S.py = e.clientY; if (ch) ch.down(e.clientX, e.clientY); });
   const release = (e) => { if (ch && ch.up) ch.up(e.clientX, e.clientY); if (touch(e)) { S.touchY = null; S.px = S.py = -9999; } };
   st.addEventListener('pointerup', release); st.addEventListener('pointercancel', release);
   window.addEventListener('keydown', (e) => { const k = { ArrowDown: 0.04, ArrowRight: 0.04, PageDown: 0.15, ' ': 0.15, ArrowUp: -0.04, ArrowLeft: -0.04, PageUp: -0.15, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); S.qT = clamp(S.qT + k, 0, 1); } });
