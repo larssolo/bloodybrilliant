@@ -25,9 +25,9 @@ function load(file) {
   const window = {};
   const document = { createElement: () => ({ width: 0, height: 0, getContext: () => recorder(new Set()) }) };
   const box = vm.createContext({ window, document, Math, console });
-  if (file !== 'dog.js' && fs.existsSync(path.join(dir, 'dog.js'))) vm.runInContext(fs.readFileSync(path.join(dir, 'dog.js'), 'utf8'), box); // the shared dog, as in the lab
+  if (file !== 'pal.js' && fs.existsSync(path.join(dir, 'pal.js'))) vm.runInContext(fs.readFileSync(path.join(dir, 'pal.js'), 'utf8'), box); // the shared companion, as in the lab
   vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), box);
-  return { mods: window.BB_CHAPTERS || {}, calls, dog: window.BB_DOG };
+  return { mods: window.BB_CHAPTERS || {}, calls, pal: window.BB_PAL };
 }
 
 assert.ok(files.length > 0, 'no chapter modules found');
@@ -38,13 +38,13 @@ for (const file of files) {
     test(`${file}: ${id} follows the contract`, () => {
       assert.strictEqual(typeof mod.name, 'string');
       assert.strictEqual(typeof mod.create, 'function');
-      const ch = mod.create({ seed: 7, reduce: false, audio: () => null, dog: () => {} });
+      const ch = mod.create({ seed: 7, reduce: false, audio: () => null, pal: () => {} });
       for (const fn of ['draw', 'down', 'dispose']) assert.strictEqual(typeof ch[fn], 'function', fn);
     });
 
     for (const [label, W, H] of [['landscape', 1280, 760], ['portrait', 390, 844]]) {
       test(`${file}: ${id} plays through on ${label} without drawing text`, () => {
-        const ch = mod.create({ seed: 7, reduce: false, audio: () => null, dog: () => {} });
+        const ch = mod.create({ seed: 7, reduce: false, audio: () => null, pal: () => {} });
         const g = recorder(calls);
         let t = 0;
         const step = (q, extra) => { t += 1 / 30; ch.draw(g, Object.assign({ W, H, t, dt: 1 / 30, q, A: 1, px: -9999, py: -9999, sv: 0, tx: 0, ty: 0 }, extra)); };
@@ -70,14 +70,14 @@ for (const file of files) {
   }
 }
 
-test('dog.js: every outfit draws without text', () => {
-  const { dog } = load('dog.js');
-  assert.strictEqual(typeof dog.draw, 'function');
+test('pal.js: every outfit draws without text', () => {
+  const { pal } = load('pal.js');
+  assert.strictEqual(typeof pal.draw, 'function');
   const calls = new Set(), g = recorder(calls);
   const looks = [{}, { walk: 1, wm: 1, prop: 'lantern' }, { walk: 0, suit: 'winter', hat: 'knit', scarf: '#f6c333', prop: 'lantern', wave: 1 }, { swim: 0, suit: 'diver', reach: [1.5, -1] }, { hat: 'night', bl: 0.5, prop: 'lantern', glow: 0.6 }, { hat: 'night', wave: 1, jump: 1 }, { scarf: true, lx: 1, ly: -1, bl: 0.2 }];
-  for (const o of looks) for (let i = 0; i < 20; i++) dog.draw(g, 100, 100, 30, i / 10, o);
+  for (const o of looks) for (let i = 0; i < 20; i++) pal.draw(g, 100, 100, 30, i / 10, o);
   assert.ok(calls.has('fill'));
-  for (const banned of ['fillText', 'strokeText', 'measureText']) assert.ok(!calls.has(banned), 'the dog must not draw text');
+  for (const banned of ['fillText', 'strokeText', 'measureText']) assert.ok(!calls.has(banned), 'the child must not draw text');
 });
 
 test('sound.js: the tape turns round when you scroll back, and beats know which way they were passed', () => {

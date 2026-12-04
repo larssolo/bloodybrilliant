@@ -5,7 +5,7 @@
  * through the night to dawn: far peaks, a long breathing ridge, the trees and the snowdrifts all
  * pass at their own speed. Rush, and everyone ducks and the birds take off; stop, and whoever lives
  * there comes out: an owl with two owlets and a hare with her young; further in a fox with a cub
- * and a deer with a fawn at a pond; at the end the dog with a lantern, a moose with flowers in
+ * and a deer with a fawn at a pond; at the end the child with a lantern, a moose with flowers in
  * its antlers, the northern lights, and the ridge opens its eyes, because it was a sleeping giant.
  * In between: birds on the pines, stoats that pop out of the snow, squirrels on the birches.
  *
@@ -21,11 +21,11 @@
  *
  * Contract
  *   BB_CHAPTERS.hush.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
- *   env  { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
- *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here in a bobble hat and a scarf.
+ *   env  { seed, reduce, audio() -> { ac, out } | null, pal(g, x, y, r, t, o) | null }
+ *   The companion is the child, drawn by chapters/pal.js (BB_PAL) when it is loaded: here in a bobble hat and a scarf.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/hush/: they play backwards while
  *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
- *        dog takes the options listed in chapters/dog.js (lx, ly, bl, jump, rot, wave).
+ *        pal takes the options listed in chapters/pal.js (lx, ly, bl, jump, rot, wave).
  *   st   { W, H, t, dt, q, A, px, py, sv, tx, ty }
  *        W, H    stage size in CSS px (g is already scaled for the device pixel ratio)
  *        t, dt   seconds
@@ -74,7 +74,7 @@
     const reduce = !!env.reduce;
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
-    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
+    const TROLL = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.draw) || env.pal || null, LAN = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.LANTERN) || [-0.36, 1.37]; // the companion is the child now (the troll was too scary for the smallest)
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { warm: glowSprite(hex('#ffd98a')), cool: glowSprite(hex('#bff4ff')), pink: glowSprite(hex('#ffc4e6')), a0: glowSprite(hex('#55f0c4')), a1: glowSprite(hex('#ff8fd6')), a2: glowSprite(hex('#9d8cff')) };
@@ -105,7 +105,7 @@
       const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.6; const wind = ac.createGain(); wind.gain.value = 0; ns.connect(bp); bp.connect(wind); wind.connect(out); ns.start();
       const low = ac.createOscillator(); low.type = 'sine'; low.frequency.value = 55; const lowG = ac.createGain(); lowG.gain.value = 0; low.connect(lowG); lowG.connect(out); low.start();
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'hush', bed: env.bed !== false, sfx: ['owl', 'poof', 'flower', 'crystal', 'wings', 'squeak', 'giant', 'dog/yip', 'dog/pant'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'hush', bed: env.bed !== false, sfx: ['owl', 'poof', 'flower', 'crystal', 'wings', 'squeak', 'giant', 'kid/giggle', 'kid/hum'] }) : null;
       S.snd = { ac, out, pad, wind, bp, lowG, nb, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); ns.stop(); low.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -616,7 +616,7 @@
         if (a > 0.02) { glow(m.k, m.x, m.y, cu * 0.022, a * 0.9); g.fillStyle = css(CREAM, a); g.fillRect(m.x - 1, m.y - 1, 2, 2); }
       }
 
-      // behind the near drift: the hare, and the dog with its lantern
+      // behind the near drift: the hare, and the child with its lantern
       {
         const c = C.hare, e = sstep(0, 1, c.out); c.r = cu * 0.043; c.x = L.hareX; const crest = nY(c.x);
         c.y = mix(crest + c.r * (1.55 + S.duck * 0.85), crest - c.r * 0.55, e); const lk = look(c);
@@ -628,7 +628,7 @@
       const tr = C.troll;
       {
         const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.055; c.x = L.trollX; const crest = nY(c.x);
-        // hidden, only the bobble of its hat shows over the drift; in the quiet the dog sits up, hat, scarf, lantern and all
+        // hidden, only the bobble of its hat shows over the drift; in the quiet the child sits up, hat, scarf, lantern and all
         c.y = mix(crest + c.r * (1.05 + S.duck * 1.2), crest - c.r * 2.3, e);
         const lxp = c.x + c.r * LAN[0], lyp = c.y + c.r * LAN[1], fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
         glow('warm', lxp, lyp, c.r * (2.4 + e * 3 + c.joy * 1.5) * fl, gl * (0.26 + 0.2 * night));
@@ -683,7 +683,7 @@
     function up(x, y) { const q = S.tap; S.tap = null; if (q && Math.hypot(x - q.x, y - q.y) < 14) act(q.x, q.y); }
     function act(x, y) {
       const G = S.geo; if (!G) return;
-      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('dog/yip', 0.4, { rate: 0.95 + R() * 0.15 })) { smp('dog/pant', 0.3, { delay: 0.6 }); return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
+      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) { return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
       if (y < G.mY(x) - G.cu * 0.02) {
         S.big.push({ x, y, r: G.cu * (0.05 + R() * 0.04), rot: R() * TAU, vr: (R() - 0.5) * 0.9, born: S.t, sd: R() * 99 }); if (S.big.length > 18) S.big.shift();
         burst(x, y, 6); if (!smp('crystal', 0.4, { rate: 0.85 + R() * 0.5 })) { blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); } return;

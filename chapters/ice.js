@@ -5,7 +5,7 @@
  * the ice, white with rime. Dark shapes move underneath. Rub the rime away with the cursor
  * or a finger and you get a window into the water: fish gather under it to look back at you,
  * jellyfish glow, a Viking ship lies on the bottom with an octopus in a helmet on its deck,
- * the dog swims up in its diving mask and wipes a window from below, and something very
+ * the child swims up in its diving mask and wipes a window from below, and something very
  * long takes a very long time to pass. The rime grows back. Knock and the fish scatter.
  * Press and hold and the ice cracks, then breaks: a seal comes up for air, or a fish jumps.
  * At the end the whole lake breaks up into light.
@@ -16,11 +16,11 @@
  *
  * Contract
  *   BB_CHAPTERS.ice.create(env) -> { draw(g, st), down(x, y), up(x, y), dispose() }
- *   env  { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
- *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here as a diver with a mask, an air tank and flippers.
+ *   env  { seed, reduce, audio() -> { ac, out } | null, pal(g, x, y, r, t, o) | null }
+ *   The companion is the child, drawn by chapters/pal.js (BB_PAL) when it is loaded: here as a diver with a mask, and an air tank.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/ice/: they play backwards while
  *   you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
- *        dog takes the options listed in chapters/dog.js (lx, ly, bl, wave, swim, reach).
+ *        pal takes the options listed in chapters/pal.js (lx, ly, bl, wave, swim, reach).
  *   st   { W, H, t, dt, q, A, px, py }
  *        px, py  the cursor, or the finger while it touches; px < -999 when there is neither
  *        the rest as in chapters/hush.js
@@ -55,7 +55,7 @@
     const seed = ((env.seed | 0) || 1234) ^ 0x2c1b3c6d, R = rng(seed), reduce = !!env.reduce;
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
-    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
+    const TROLL = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.draw) || env.pal || null, LAN = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.LANTERN) || [-0.36, 1.37]; // the companion is the child now (the troll was too scary for the smallest)
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { cool: sprite(hex('#bff4ff')), pink: sprite(hex('#ffb8e6')), warm: sprite(hex('#ffe08a')), white: sprite(hex('#ffffff')), sand: sprite(hex('#d8c79a')) }, BRUSH = sprite(hex('#ffffff'), true);
@@ -89,7 +89,7 @@
       const wind = band(380, 0.5), rub = band(2400, 2.2);
       const deep = ac.createGain(); deep.gain.value = 0; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; deep.connect(lp); lp.connect(out);
       const osc = [98, 146.83, 220].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = (i - 1) * 5; o.connect(deep); o.start(); return o; });
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'ice', bed: env.bed !== false, sfx: ['knock', 'crack', 'break', 'seal', 'serpent', 'bubbles', 'fish', 'finale', 'dog/woof', 'dog/yip'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'ice', bed: env.bed !== false, sfx: ['knock', 'crack', 'break', 'seal', 'serpent', 'bubbles', 'fish', 'finale', 'kid/hum', 'kid/giggle'] }) : null;
       S.snd = { ac, out, nb, wind, rub, deep, tape, stop() { try { if (tape) tape.stop(); osc.forEach((o) => o.stop()); wind.n.stop(); rub.n.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -177,7 +177,7 @@
       for (let i = 0; i < (reduce ? 6 : 16); i++) { const a = R() * TAU, v = u * (0.15 + R() * 0.5); S.drops.push({ x: p.x, y: p.wy - S.surf, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0, m: 0.5 + R() * 0.5 }); }
       if (!smp('break', 0.65)) { hiss(0.6, 0.2, 900, 220); pew(1.4); } blip(140, 0.4, 0.12, 'sine', 60);
     }
-    function down(x, y) { S.on = true; if (S.surf == null) return; if (S.dogAt && Math.hypot(x - S.dogAt[0], y - S.dogAt[1]) < S.dogAt[2]) smp('dog/woof', 0.3, { rate: 0.8, gap: 500 }); // a woof from under the ice
+    function down(x, y) { S.on = true; if (S.surf == null) return; if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2]) smp('kid/hum', 0.3, { rate: 0.8, gap: 500 }); // a curious hum from under the ice
       S.press = { x, y, wy: y + S.surf, t: 0, cr: makeCracks(9, 5, 0.42), said: 0 }; }
     function up() {
       const p = S.press; if (!p) return; S.press = null;
@@ -327,16 +327,16 @@
       for (const j of jellies) { const y = sy(j.wy, PJ); if (y > -u * 0.3 && y < H + u * 0.3) jelly(j.x * W + Math.sin(t * 0.2 + j.ph) * u * 0.03, y, j.r * u, t, j); }
       g.fillStyle = css(wc, 0.2); g.fillRect(0, 0, W, H);
       for (const o of props) { const y = sy(o.wy, PB); if (y > -u * 0.15 && y < H + u * 0.15) prop(o, o.x * W, y, u * 0.03 * o.s, t); }
-      // ---- the bottom: a ship, and the dog who came to look
+      // ---- the bottom: a ship, and the child who came to look
       { const y = sy(at(0.46, PB), PB); if (y > -u && y < H + u) ship(W * (P ? 0.5 : 0.56), y, u * (P ? 0.7 : 0.78), t, has ? [clamp((st.px - W * 0.4) / (W * 0.3), -1, 1), clamp((st.py - y) / (H * 0.3), -1, 1)] : [0, -0.4]); }
       let trollAt = null;
       { const y = sy(at(0.2, 0.93), 0.93), x = W * (P ? 0.36 : 0.3), on = sstep(0.07, 0.13, q) * (1 - sstep(0.33, 0.4, q));
         if (on > 0.01 && y > -u * 0.3 && y < H + u * 0.3) {
           const r = u * 0.07 * (0.75 + 0.25 * on), bob = Math.sin(t * 1.4) * u * 0.008; trollAt = [x, y + bob, r, on];
           if (S.trBl > 0) S.trBl = Math.max(0, S.trBl - dt * 6); else if (R() < dt * 0.35) S.trBl = 1;
-          // a diver: mask, an air tank on its back and flippers; one paw rubs the ice from below
+          // a diver: mask, an air tank on its back; one hand rubs the ice from below
           const hx = x + r * 1.5 + Math.cos(t * 5) * r * 0.5, hy = y + bob - r * 0.9 + Math.sin(t * 5) * r * 0.5;
-          if (TROLL) { S.dogAt = on > 0.5 ? [x, y + bob + r, r * 1.9] : null; al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
+          if (TROLL) { S.palAt = on > 0.5 ? [x, y + bob + r, r * 1.9] : null; al(on); TROLL(g, x, y + bob, r, t, { lx: has ? clamp((st.px - x) / (W * 0.25), -1, 1) : 0, ly: has ? clamp((st.py - y) / (W * 0.25), -1, 1) : -0.5, bl: S.trBl, swim: 0, suit: 'diver', noHair: false, reach: [(hx - x) / r, (hy - y - bob) / r] }); al(1); }
           // it wipes a window from underneath, so even a reader who only scrolls sees how it is done
           if (on > 0.6) { wipe(hx, hy, hx + 1, hy + 1, u * 0.07, 0.1 * (dt * 60)); wipe(x, y - r * 0.2, x + 1, y - r * 0.2, u * 0.15, 0.07 * (dt * 60)); wipe(x, y + r * 1.7, x + 1, y + r * 1.7, u * 0.15, 0.07 * (dt * 60)); }
           S.peek -= dt; if (S.peek <= 0) { S.peek = 0.7; if (S.on) { smp('bubbles', 0.18, { rate: 0.9 + R() * 0.3, gap: 2600 }); blip(1500 + R() * 500, 0.09, 0.02, 'sine', 900); } }

@@ -1,21 +1,21 @@
 /*
  * The Scribblery (Kradseriet): a chapter for Bloody Brilliant.
  *
- * A page of a sketchbook, and a dog with a crayon in its mouth. The world draws itself in
- * crayon as you scroll: a sun, trees, a house, a rainbow. Now and then the dog draws a doodle,
+ * A page of a sketchbook, and a child with a crayon in its hand. The world draws itself in
+ * crayon as you scroll: a sun, trees, a house, a rainbow. Now and then the child draws a doodle,
  * and the doodle gets eyes and legs and walks along behind it.
  *
  * Then it is the reader's turn. Draw a line anywhere and it comes alive too and joins the
  * parade. A tap makes a dot creature; a tap on a creature makes it hop. At the end of the page
- * the dog's sketchbook lies open and they all hop into it. The reader's own doodles are kept
- * (in localStorage, when there is one) and are already walking behind the dog on the next visit.
+ * the child's sketchbook lies open and they all hop into it. The reader's own doodles are kept
+ * (in localStorage, when there is one) and are already walking behind the child on the next visit.
  *
  * No words are drawn, ever (see CLAUDE.md). Stand-alone: nothing here touches index.html.
  *
  *   BB_CHAPTERS.scribble = { name, create(env) -> { draw(g, st), down(x, y), up(x, y), cancel(), drag: true, dispose() } }
  *   drag: true tells the host that a finger draws here. On a phone the host decides per touch: a swipe that
  *   starts up or down scrolls the story (and the host calls cancel()), one that starts sideways draws.
- *   env: { seed, reduce, audio() -> { ac, out } | null, dog, bed === false, samples === false, store === false }
+ *   env: { seed, reduce, audio() -> { ac, out } | null, pal, bed === false, samples === false, store === false }
  *   st:  { W, H, t, dt, q, A, px, py, sv }
  */
 (function () {
@@ -42,7 +42,7 @@
     env = env || {};
     let seed = (env.seed | 0) || 1; const R = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
     const reduce = !!env.reduce;
-    const DOG = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null;
+    const PAL = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.draw) || env.pal || null;
     let g = null, GA = 1;
     const S = { W: 0, H: 0, u: 1, P: false, D: 1, ground: 0, cam: null, walk: 0, mv: 0, rt: 0, on: false, snd: null, items: [], cr: [], pen: null, sawUp: false, ci: (R() * COLS.length) | 0, joy: 0, seenQ: null, uid: 0, sp: [] };
     const al = (a) => { g.globalAlpha = clamp(a, 0, 1) * GA; };
@@ -51,7 +51,7 @@
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'scribble', bed: env.bed !== false, sfx: ['draw', 'alive', 'steps', 'squeak', 'hop', 'book', 'dog/yip', 'dog/pant'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'scribble', bed: env.bed !== false, sfx: ['draw', 'alive', 'steps', 'squeak', 'hop', 'book', 'kid/giggle', 'kid/hum'] }) : null;
       S.snd = { ac, out, tape, stop() { try { if (tape) tape.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -149,7 +149,7 @@
       const x = pts[0], y = pts[1];
       if (len < u * 0.035) { // a tap
         for (const c of S.cr) if (c.sx != null && !c.gone && Math.hypot(x - c.sx, y - c.sy) < Math.max(u * 0.06, c.sr)) { c.hop = 1; if (!smp('squeak', 0.4, { rate: clamp(0.11 / Math.max(c.w, c.h), 0.75, 1.5) })) pip(700, 0.05); smp('hop', 0.3, { delay: 0.05 }); return; }
-        if (S.dogAt && Math.hypot(x - S.dogAt[0], y - S.dogAt[1]) < S.dogAt[2]) { S.joy = 1; if (!smp('dog/yip', 0.4, { rate: 0.95 + R() * 0.15 })) pip(520, 0.05); smp('dog/pant', 0.28, { delay: 0.5 }); return; }
+        if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2]) { S.joy = 1; if (!smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) pip(520, 0.05); return; }
         const d = seal({ pts: preset('dot', 0.075), col: p.col, kind: 'user', x, lift: Math.max(0, S.ground - y - u * 0.04), draw: 0 }); born(d); return;
       }
       born(fromStroke(pts, p.col));
@@ -170,11 +170,11 @@
       S.on = S.on || GA > 0.3; S.rt = rt; const u = S.u, P = S.P, ground = S.ground, has = st.px > -999;
       const target = q * (S.D - W), first = S.cam == null; if (first) S.cam = target; const c0 = S.cam; S.cam += (target - S.cam) * Math.min(1, dt * 6); const cam = S.cam, dcam = cam - c0;
       S.walk += dcam / (u * 0.085); S.mv += (clamp(Math.abs(dcam) / dt / (u * 0.3), 0, 1) - S.mv) * Math.min(1, dt * 5); S.joy = Math.max(0, S.joy - dt * 0.7);
-      const kEnd = sstep(0.86, 0.975, q), bk = sstep(0.78, 0.86, q), r = u * (P ? 0.11 : 0.09), dogX = W * (P ? 0.46 - 0.2 * bk : 0.42), dogY = ground - r * 2.3, bookX = dogX + r * 1.7 + u * 0.22 + (1 - bk) * W * 0.7, bookY = ground + u * 0.07;
+      const kEnd = sstep(0.86, 0.975, q), bk = sstep(0.78, 0.86, q), r = u * (P ? 0.11 : 0.09), palX = W * (P ? 0.46 - 0.2 * bk : 0.42), palY = ground - r * 2.3, bookX = palX + r * 1.7 + u * 0.22 + (1 - bk) * W * 0.7, bookY = ground + u * 0.07;
 
-      // the dog's own doodles come and go with the scroll
+      // the child's own doodles come and go with the scroll
       for (let i = 0; i < AUTOS.length; i++) { const A = AUTOS[i], have = S.cr.find((c) => c.auto === i && !c.gone);
-        if (q >= A.at && !have) { const c = seal({ pts: preset(A.shape, 0.13), col: A.col, kind: 'auto', auto: i, x: first || S.seenQ == null || Math.abs(q - S.seenQ) > 0.2 ? null : dogX - r * 2, lift: 0, draw: 0.9 }); if (c.x == null) c.age = 9; else { c.lift = r * 1.5; if (!smp('draw', 0.3)) pip(300, 0.03); } S.cr.push(c); }
+        if (q >= A.at && !have) { const c = seal({ pts: preset(A.shape, 0.13), col: A.col, kind: 'auto', auto: i, x: first || S.seenQ == null || Math.abs(q - S.seenQ) > 0.2 ? null : palX - r * 2, lift: 0, draw: 0.9 }); if (c.x == null) c.age = 9; else { c.lift = r * 1.5; if (!smp('draw', 0.3)) pip(300, 0.03); } S.cr.push(c); }
         else if (q < A.at - 0.012 && have) { have.gone = 0.0001; smp('draw', 0.22, { rev: true }); } }
       S.seenQ = q;
 
@@ -198,18 +198,18 @@
       if (bk > 0.01) book(bookX, bookY, 1);
 
       // ---- the parade
-      const live = S.cr.filter((c) => !c.gone), n = live.length, total = live.reduce((a, c) => a + c.w * u + u * 0.035, 0), sq = clamp((dogX - r * 1.5 + u * 0.5) / Math.max(1, total), 0.55, 1), look = has ? null : [0.7, 0.1], jumping = [];
+      const live = S.cr.filter((c) => !c.gone), n = live.length, total = live.reduce((a, c) => a + c.w * u + u * 0.035, 0), sq = clamp((palX - r * 1.5 + u * 0.5) / Math.max(1, total), 0.55, 1), look = has ? null : [0.7, 0.1], jumping = [];
       let drawing = null, slot = 0, acc = 0; // each stands a body's width behind the one in front; a long queue closes up
       for (let i = S.cr.length - 1; i >= 0; i--) { const c = S.cr[i]; if (c.gone) { c.gone += dt; if (c.gone > 0.45) S.cr.splice(i, 1); } }
       for (const c of S.cr) {
-        c.age += dt; const alive = clamp((c.age - c.draw) / 0.35, 0, 1), idx = c.gone ? -1 : slot++, tx = dogX - r * 1.5 - (acc + c.w * u * 0.5) * sq; if (!c.gone) acc += c.w * u + u * 0.035;
+        c.age += dt; const alive = clamp((c.age - c.draw) / 0.35, 0, 1), idx = c.gone ? -1 : slot++, tx = palX - r * 1.5 - (acc + c.w * u * 0.5) * sq; if (!c.gone) acc += c.w * u + u * 0.035;
         if (c.x == null) c.x = tx;
-        if (c.kind === 'auto' && c.age < c.draw) { c.x = dogX - r * 2; c.lift = r * 1.5; drawing = c; }
+        if (c.kind === 'auto' && c.age < c.draw) { c.x = palX - r * 2; c.lift = r * 1.5; drawing = c; }
         else if (alive >= 1) {
           if (!c.gone) { const dx = (tx - c.x) * Math.min(1, dt * 2.4); c.x += dx; c.wp += (Math.abs(dx) + Math.abs(dcam)) / (u * 0.02); } else c.x -= dt * u * 0.5;
           if (c.lift > 0) { c.fv += dt * u * 2.6; c.lift -= c.fv * dt; if (c.lift <= 0) { c.lift = 0; if (c.fv > u * 0.25) { c.hop = 0.6; smp('hop', 0.3, { rate: 0.9 + R() * 0.3 }); } c.fv = 0; } }
         }
-        if (alive > 0 && !c.said) { c.said = true; if (c.age < 5) { S.joy = 1; if (!smp('alive', 0.36, { rate: [1, 1.12, 1.26, 0.9][c.id % 4] })) pip(600, 0.05); if (c.kind === 'user') smp('dog/yip', 0.26, { delay: 0.35 }); } }
+        if (alive > 0 && !c.said) { c.said = true; if (c.age < 5) { S.joy = 1; if (!smp('alive', 0.36, { rate: [1, 1.12, 1.26, 0.9][c.id % 4] })) pip(600, 0.05); if (c.kind === 'user') smp('kid/giggle', 0.26, { delay: 0.35 }); } }
         if (c.hop > 0) c.hop = Math.max(0, c.hop - dt * 2.1);
         const e = idx < 0 ? 0 : clamp((kEnd - idx / (n + 1.2)) * (n + 1.2) / 1.7, 0, 1), inB = e >= 1; if (c.inB != null && inB !== c.inB) smp('hop', 0.26, { rate: 1.25, rev: !inB }); c.inB = inB;
         const lk = look || [clamp((st.px - c.x) / (u * 0.3), -1, 1), clamp((st.py - (ground - c.lift)) / (u * 0.3), -1, 1)], prog = c.gone ? 1 - c.gone / 0.45 : c.draw ? clamp(c.age / c.draw, 0, 1) : 1;
@@ -219,12 +219,12 @@
         creature(c, c.x, ground - c.lift, 1, lk, c.al, prog);
       }
 
-      // ---- the dog, crayon in its mouth
-      if (DOG) {
-        al(0.14); g.fillStyle = '#3b3340'; g.beginPath(); g.ellipse(dogX, ground + r * 0.1, r * 1.1, r * 0.16, 0, 0, TAU); g.fill();
-        const pen = S.pen && has, tgt = pen ? [st.px, st.py] : drawing ? [dogX - r * 2, ground - r * 1.5] : kEnd > 0.02 ? [bookX, bookY] : null, joy = Math.max(S.joy > 0.5 ? 1 : S.joy * 2, sstep(0.975, 1, q));
-        al(1); DOG(g, dogX, dogY, r, rt, { prop: 'crayon', crayon: COLS[drawing ? drawing.col : S.pen ? S.pen.col : S.ci], walk: S.walk, wm: S.mv, wave: joy, lx: tgt ? clamp((tgt[0] - dogX) / (u * 0.35), -1, 1) : 0, ly: tgt ? clamp((tgt[1] - (dogY + r * 0.3)) / (u * 0.3), -1, 1) : 0 });
-        S.dogAt = [dogX, dogY + r, r * 1.7];
+      // ---- the child, crayon in its hand
+      if (PAL) {
+        al(0.14); g.fillStyle = '#3b3340'; g.beginPath(); g.ellipse(palX, ground + r * 0.1, r * 1.1, r * 0.16, 0, 0, TAU); g.fill();
+        const pen = S.pen && has, tgt = pen ? [st.px, st.py] : drawing ? [palX - r * 2, ground - r * 1.5] : kEnd > 0.02 ? [bookX, bookY] : null, joy = Math.max(S.joy > 0.5 ? 1 : S.joy * 2, sstep(0.975, 1, q));
+        al(1); PAL(g, palX, palY, r, rt, { prop: 'crayon', crayon: COLS[drawing ? drawing.col : S.pen ? S.pen.col : S.ci], walk: S.walk, wm: S.mv, wave: joy, lx: tgt ? clamp((tgt[0] - palX) / (u * 0.35), -1, 1) : 0, ly: tgt ? clamp((tgt[1] - (palY + r * 0.3)) / (u * 0.3), -1, 1) : 0 });
+        S.palAt = [palX, palY + r, r * 1.7];
       }
       // ---- into the book they go: the nearest first, in a high hop, and there they are on the page
       for (const c of jumping) { const [cx, cy] = cell(c.idx, bookX, bookY), e = c.e01;
@@ -240,7 +240,7 @@
       const sn = S.on ? sound() : null;
       if (sn && sn.tape) { sn.tape.step(st.sv || 0, dt, GA, 1);
         if (S.mv > 0.35 && n > 0) sn.tape.play('steps', 0.12 + Math.min(0.1, n * 0.012), { gap: 1500, rate: 0.95 + R() * 0.15 });
-        const k = sn.tape.cross('book', q, 0.975); if (k) { sn.tape.play('book', 0.5, { rev: k < 0, gap: 3000 }); if (k > 0) sn.tape.play('dog/pant', 0.3, { delay: 0.5 }); } }
+        const k = sn.tape.cross('book', q, 0.975); if (k) { sn.tape.play('book', 0.5, { rev: k < 0, gap: 3000 }); if (k > 0) sn.tape.play('kid/giggle', 0.3, { delay: 0.5 }); } }
     }
     function dispose() { if (S.snd) { S.snd.stop(); S.snd = null; } }
     return { draw, down, up, cancel, drag: true, dispose };

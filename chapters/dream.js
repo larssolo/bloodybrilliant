@@ -7,13 +7,13 @@
  *   a meadow at dusk             -> into the heart of a flower
  *   the golden heart             -> into a patch of blue on a butterfly's wing
  *   a pond under the moon        -> into a dewdrop on the water lily
- *   a little planet of flowers   -> into the light of the dog's lantern
+ *   a little planet of flowers   -> into the light of the child's lantern
  *   a wheel of flowers and wings -> into the glass ball at its centre
  *   and in the ball lies the meadow again, at dawn.
  *
  * Butterflies drift over to a finger or the cursor. Tap anywhere and a flower grows there; tap
  * a butterfly and it turns a loop. Tilt the phone and the worlds lean. Nothing is ever fast.
- * The way in is never an eye, and the companion is a soft dog: nothing here should frighten a small child.
+ * The way in is never an eye, and the companion is a small child in a raincoat: nothing here should frighten a small child.
  * No words are drawn (see CLAUDE.md).
  *
  * The flowers and butterflies are illustrations in assets/art/dream/ (f0..f10.svg, b0..b9.svg),
@@ -22,9 +22,9 @@
  *
  * Contract (same as the other chapter modules):
  *   BB_CHAPTERS.dream = { name, create(env) -> { draw(g, st), down(x, y), dispose() } }
- *   env = { seed, reduce, audio() -> { ac, out } | null, dog(g, x, y, r, t, o) | null }
+ *   env = { seed, reduce, audio() -> { ac, out } | null, pal(g, x, y, r, t, o) | null }
  *   st  = { W, H, t, dt, q (0..1), A (opacity), px, py (finger; < -999 if none), sv, tx, ty (tilt) }
- *   The companion is the dog, drawn by chapters/dog.js (BB_DOG) when it is loaded: here in a nightcap.
+ *   The companion is the child, drawn by chapters/pal.js (BB_PAL) when it is loaded: here in a nightcap.
  *   Music and recorded effects come from chapters/sound.js (BB_SOUND) and assets/audio/dream/: they play backwards
  *   while you scroll back. A host with its own music passes env.bed = false; env.samples = false leaves only the synth.
  */
@@ -83,7 +83,7 @@
   function create(env) {
     env = env || {};
     const seed = ((env.seed | 0) || 1234) ^ 0x5d2ea3b1, R = rng(seed), reduce = !!env.reduce;
-    const TROLL = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.draw) || env.dog || null, LAN = (typeof window !== 'undefined' && window.BB_DOG && window.BB_DOG.LANTERN) || [-0.36, 1.37]; // the companion is the dog now (the troll was too scary for the smallest)
+    const TROLL = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.draw) || env.pal || null, LAN = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.LANTERN) || [-0.36, 1.37]; // the companion is the child now (the troll was too scary for the smallest)
     let g = null, GA = 1, K = 1; // the canvas, the chapter's opacity, pixels per unit right now
     const S = { W: 0, H: 0, u: 1, hw: 0.5, hh: 0.5, z: null, t: 0, on: false, snd: null, grown: [], sp: [], tx: 0, ty: 0, joy: {}, off: {}, ptr: null, vis: null, lev: 0, cam: null, seenQ: null };
     FL.forEach(sprite); BF.forEach(sprite);
@@ -93,7 +93,7 @@
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
-      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'dream', bed: env.bed !== false, sfx: ['bloom', 'flutter', 'dive', 'chime', 'drop', 'dawn', 'dog/sniff', 'dog/yip', 'dog/whine'] }) : null;
+      const tape = (typeof window !== 'undefined' && window.BB_SOUND && env.samples !== false) ? window.BB_SOUND.create(ac, out, { dir: 'dream', bed: env.bed !== false, sfx: ['bloom', 'flutter', 'dive', 'chime', 'drop', 'dawn', 'kid/yawn', 'kid/giggle', 'kid/ooh'] }) : null;
       S.snd = { ac, out, tape, stop() { try { if (tape) tape.stop(); out.disconnect(); } catch (e) {} } };
       return S.snd;
     }
@@ -153,7 +153,7 @@
     }
     const motes = (n, t, col, a, rise, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 3.1 + key) * 2 - 1) * S.hw * 1.05 + Math.sin(t * 0.3 + i) * 0.03, y = ((((hash(i * 7.7 + key) * 2 - 1) - t * rise * (0.5 + hash(i))) % 2 + 3) % 2 - 1) * S.hh * 1.05, r = 0.006 + hash(i * 1.3) * 0.012, tw = 0.5 + 0.5 * Math.sin(t * (0.8 + hash(i) * 1.5) + i * 4); if (!seen(x, y, r * 6)) continue; glow(x, y, r * 6, col, a * (0.3 + tw * 0.7)); E(x, y, r * 0.55, r * 0.55, rgba('#ffffff', 0.5 + tw * 0.4)); } };
     const stars = (n, t, a, key) => { for (let i = 0; i < n; i++) { const x = (hash(i * 5.3 + key) * 2 - 1) * S.hw * 1.1, y = -S.hh + hash(i * 9.1 + key) * S.hh * 1.2, tw = 0.45 + 0.55 * Math.sin(t * (0.5 + hash(i) * 1.2) + i * 3); if (seen(x, y, 0.02)) E(x, y, 0.0028 + hash(i * 2.2) * 0.003, null, rgba('#fff8e6', a * tw)); } };
-    function troll(x, y, r, t, o) { if (!S.nest) S.dogAt = [x, y + r, r * 1.9, o && o.bl ? 0 : 1]; if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the dog is drawn in its own pixels, whatever the zoom
+    function troll(x, y, r, t, o) { if (!S.nest) S.palAt = [x, y + r, r * 1.9, o && o.bl ? 0 : 1]; if (!TROLL || !seen(x, y, r * 4)) return; const a = g.globalAlpha; g.save(); g.translate(x, y); g.scale(0.001, 0.001); TROLL(g, 0, 0, r * 1000, t, o); g.restore(); g.globalAlpha = a; } // the child is drawn in its own pixels, whatever the zoom
     function grown(w, t) { for (const f of S.grown) if (f.w === w) { const age = S.rt - f.born, k = age < 0 ? 0 : 1 - Math.pow(1 - clamp(age / 2.6, 0, 1), 3) * Math.cos(clamp(age / 2.6, 0, 1) * 5); flower(f.i, f.x, f.y, f.h, f.rot + Math.sin(t * 0.8 + f.x * 9) * 0.05, k); } }
 
     // ---------------------------------------------------------------- the worlds. Each one draws itself and says where the way inwards is.
@@ -167,7 +167,7 @@
       // hills, soft as pillows
       const hill = (y0, amp, ph, c0, c1) => { const gr = g.createLinearGradient(0, y0 - amp, 0, hh); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.beginPath(); g.moveTo(-hw * 4, hh * 4); for (let k = 0; k <= 40; k++) { const x = -hw * 4 + (k / 40) * hw * 8; g.lineTo(x, y0 + Math.sin(x * 2.2 + ph) * amp + Math.sin(x * 5.1 + ph * 2) * amp * 0.25); } g.lineTo(hw * 4, hh * 4); g.closePath(); g.fill(); };
       hill(hh * 0.22, 0.05, 1, D ? '#bfe3b0' : '#6c5aa6', D ? '#8fcf9a' : '#4b4a8e'); hill(hh * 0.42, 0.04, 3, D ? '#9ad58f' : '#4d5a9a', D ? '#5fb27a' : '#2f4a7c');
-      // a far row of flowers on the hill, and the dog among them
+      // a far row of flowers on the hill, and the child among them
       const nb = S.P ? 5 : 9; for (let k = 0; k < nb; k++) { const x = -hw + (k + 0.5) / nb * hw * 2 + (hash(k * 3.3) - 0.5) * 0.08, i = STEMMED[(k * 5 + 2) % STEMMED.length]; al(0.92); flower(i, x, hh * 0.46 + hash(k) * 0.03, 0.17 + hash(k * 2.1) * 0.07, Math.sin(t * 0.7 + k * 1.7) * 0.05 + S.tx * 0.06); } al(1);
       const tr = 0.075, tX = -hw * (S.P ? 0.5 : 0.62), tY = hh * 0.4 - tr * 2.3;
       troll(tX, tY, tr, t, D ? { hat: 'night', walk: 0, wm: 0, wave: 1, jump: Math.abs(Math.sin(t * 2.2)) * 0.18, lx: 0.4, ly: -0.2 } : { hat: 'night', walk: 0, wm: 0, bl: 0.5, rot: Math.sin(t * 0.7) * 0.04, prop: 'lantern', glow: 0.6 });
@@ -226,7 +226,7 @@
       const Rp = S.P ? 0.3 : 0.24, py = Math.min(hh * 0.3, 0.3), spin = t * 0.05;
       flock(w, S.flocks[3], t, false);
       glow(0, py, Rp * 2.4, '#ffe6f2', 0.28);
-      // flowers behind the top first, then the ball, then the dog and the flowers in front
+      // flowers behind the top first, then the ball, then the child and the flowers in front
       const nf = 11, fh = Rp * 0.85; for (let k = 0; k < nf; k++) { const a = (k / nf) * TAU + spin; flower(STEMMED[k % STEMMED.length], Math.cos(a) * Rp * 0.94, py + Math.sin(a) * Rp * 0.94, fh * (0.8 + hash(k * 3.1) * 0.35), a + Math.PI / 2 + Math.sin(t * 0.7 + k) * 0.06); }
       const gr = g.createRadialGradient(-Rp * 0.35, py - Rp * 0.4, Rp * 0.05, 0, py, Rp); gr.addColorStop(0, '#a8ecc0'); gr.addColorStop(0.55, '#4fb58a'); gr.addColorStop(1, '#1f6f6a'); g.fillStyle = gr; g.beginPath(); g.arc(0, py, Rp, 0, TAU); g.fill();
       for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU + spin * 1.0, c = Math.cos(a); if (c < 0.15) continue; E(Math.sin(a) * Rp * 0.8, py + (hash(k * 2.9) - 0.5) * Rp * 1.1, Rp * 0.16 * c, Rp * 0.1, rgba('#d8f7c8', 0.28)); }
@@ -277,7 +277,7 @@
       g.save(); g.translate(W / 2, H / 2); g.scale(u, u); g.lineJoin = 'round';
       // the outer world, and where its way in is
       const Rfull = Math.hypot(hw, hh) * 1.06;
-      g.save(); K = u * dpr; S.vis = null; S.dogAt = null; al(1);
+      g.save(); K = u * dpr; S.vis = null; S.palAt = null; al(1);
       // first find the way in (worlds answer after drawing, so the outer one is drawn with last frame's camera: it moves slowly enough)
       const P = S.cam && S.cam.lev === lev ? S.cam.P : { x: 0, y: 0, r: 0.1 };
       const Z = Rfull / Math.max(0.005, P.r), s = Math.pow(Z, f), c = sstep(0, 0.55, f), ox = P.x * c + S.tx * 0.012 * (1 - f), oy = P.y * c + S.ty * 0.012 * (1 - f);
@@ -318,7 +318,7 @@
       const burst = (col) => { const sx = (x - S.W / 2) / S.u, sy = (y - S.H / 2) / S.u; if (!reduce) for (let k = 0; k < 10; k++) { const a = R() * TAU, v = 0.03 + R() * 0.06; S.sp.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.02, r: 0.004 + R() * 0.005, l: 1, d: 1.4 + R() * 1.2, c: col }); } };
       const list = (S.flocks[w] || []).map((b, k) => [b.X, b.Y, b.s, w * 100 + k]).concat(w === 4 ? S.ringB : []);
       for (const b of list) if (b && b[0] != null && Math.hypot(wx - b[0], wy - b[1]) < b[2] * 0.75) { S.joy[b[3]] = 1; burst('#cfeaff'); if (!smp('flutter', 0.4, { rate: 0.9 + R() * 0.25 })) bell(SCALE[n] * 2, 0.04); smp('chime', 0.22, { rate: [1, 1.125, 1.25, 1.5][n % 4], delay: 0.15 }); return; }
-      if (S.dogAt && Math.hypot(wx - S.dogAt[0], wy - S.dogAt[1]) < S.dogAt[2]) { burst('#ffd0dc'); if (S.dogAt[3]) smp('dog/yip', 0.35, { rate: 1.05 }); else smp('dog/sniff', 0.4, { rate: 0.85 }) || smp('dog/whine', 0.2); return; } // pat the dog: a sleepy snuffle, or a glad yip
+      if (S.palAt && Math.hypot(wx - S.palAt[0], wy - S.palAt[1]) < S.palAt[2]) { burst('#ffd0dc'); if (S.palAt[3]) smp('kid/giggle', 0.35, { rate: 1.05 }); else smp('kid/yawn', 0.4, { rate: 0.85 }) || smp('kid/ooh', 0.2); return; } // pat the child: a sleepy snuffle, or a glad yip
       if (S.grown.length >= 22) S.grown.shift();
       const i = STEMMED[(R() * STEMMED.length) | 0]; S.grown.push({ w, i, x: wx, y: wy + 0.05 / cam.s, h: (0.2 + R() * 0.12) / cam.s, rot: (R() - 0.5) * 0.3, born: S.rt });
       burst('#fff3b0'); if (!smp('bloom', 0.4, { rate: [1, 1.125, 1.25, 1.5, 0.75][n % 5] })) { bell(SCALE[n], 0.06); bell(SCALE[(n + 2) % 8], 0.04, 0.12); }

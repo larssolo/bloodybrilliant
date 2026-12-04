@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   <div class="grain"></div><div class="paper"></div>
 </div>
 <div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><div class="bar"><i id="bar"></i></div><span id="read"></span><span id="pick"></span></div>
-<script src="dog.js"></script>
+<script src="pal.js"></script>
 <script src="sound.js"></script>
 <script src="hush.js"></script>
 <script src="ice.js"></script>
@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   sndBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ch = mod ? mod.create({ seed: parseInt(Q.get('seed'), 10) || 1234, reduce, audio: () => (ac && soundOn ? { ac, out: master } : null), dog: window.BB_DOG ? window.BB_DOG.draw : null }) : null;
+  const ch = mod ? mod.create({ seed: parseInt(Q.get('seed'), 10) || 1234, reduce, audio: () => (ac && soundOn ? { ac, out: master } : null), pal: window.BB_PAL ? window.BB_PAL.draw : null }) : null;
   const S = { W: 1, H: 1, q: clamp(parseFloat(Q.get('q')) || 0, 0, 1), qT: 0, px: -9999, py: -9999, tx: 0, ty: 0, last: 0, t: 0, sv: 0, touchY: null };
   S.qT = S.q;
   const forced = Q.get('calm') != null ? parseFloat(Q.get('calm')) : null;

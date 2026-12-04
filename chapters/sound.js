@@ -11,7 +11,7 @@
  *     it and reversed when you scroll back over it: see cross()
  *
  *   const snd = BB_SOUND.create(ac, out, { dir: 'hush', bed: true, sfx: ['owl', 'poof'] })
- *       (an effect named with a folder, like 'dog/woof', is shared: it comes from assets/audio/dog/)
+ *       (an effect named with a folder, like 'kid/hum', is shared: it comes from assets/audio/kid/)
  *   snd.step(sv, dt, A, tone)   every frame: scroll speed (chapters/s), chapter opacity, and how
  *                               open the bed sounds (0 muffled .. 1 bright)
  *   snd.play(name, vol, o)      an effect; o = { rate, delay, rev }. Returns false while the file
