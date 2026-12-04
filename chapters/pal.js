@@ -27,7 +27,11 @@
  * BB_PAL.chooser lets the reader pick one without a word: five children in five coats; tap one.
  *   chooser.open(), chooser.active(), chooser.draw(g, W, H, t, dt, px, py), chooser.down(x, y)
  *
- * The reader's own doodle: the last one they drew in The Scribblery walks beside the child in every chapter.
+ * BB_PAL.nextCoat() puts the next coat on: the chapters call it when the reader taps the child.
+ *
+ * The reader's own doodle: the last one they drew in The Scribblery (or a little spiral, if they have not drawn yet)
+ * walks beside the child once the reader has asked for it: BB_PAL.friendOn(), BB_PAL.setFriend(bool).
+ * In The Hush a little fairy comes by (BB_PAL.fairy(g, x, y, s, t)); tap her and the doodle comes along.
  *   BB_PAL.buddy(g, x, y, s, t, o) draws it with its feet at x, y and s tall or wide; o: walk, wm, lx, ly, asleep, hop,
  *   mono (one colour, for a shadow puppet). It returns false when the reader has not drawn one yet.
  */
@@ -51,6 +55,10 @@
   };
   const CK = { i: null, at: -1e9 };
   function coat() { const n = now(); if (n - CK.at > 1000) { CK.at = n; const i = parseInt(store.get('bb.pal.coat'), 10); CK.i = i >= 0 && i < COATS.length ? i : null; } return CK.i; }
+  function nextCoat() { const i = coat(); setCoat(((i == null ? 0 : i) + 1) % COATS.length); }
+  const FK = { on: false, at: -1e9 };
+  function friendOn() { const n = now(); if (n - FK.at > 1000) { FK.at = n; FK.on = store.get('bb.pal.friend') === '1'; } return FK.on; }
+  function setFriend(b) { store.set('bb.pal.friend', b ? '1' : '0'); FK.on = !!b; FK.at = now(); }
   function setCoat(i) { i = clamp(i | 0, 0, COATS.length - 1); store.set('bb.pal.coat', String(i)); CK.i = i; CK.at = now(); }
 
   // ---- the reader's doodle: the last one they drew in The Scribblery, kept by that chapter
@@ -65,8 +73,22 @@
       } } catch (e) {}
     return BUD.d;
   }
+  const SPIRAL = (() => { const pts = []; for (let i = 0; i <= 30; i++) { const f = i / 30, a = f * TAU * 2.5, rr = 0.5 * (0.12 + 0.88 * f); pts.push(Math.cos(a) * rr, -0.5 + Math.sin(a) * rr); } return { pts, c: DOODLE[4], w: 1, ex: 0, ey: -1, leg: 0.26 }; })();
+  // a little fairy, s tall or so: she is the one who can fetch the doodle
+  function fairy(g, x, y, s, t) {
+    const A = g.globalAlpha, fl = Math.sin(t * 22), bob = Math.sin(t * 2.4) * s * 0.12, E = (cx, cy, rx, ry, f, rot) => { g.beginPath(); g.ellipse(cx, cy, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = f; g.fill(); };
+    g.save(); g.translate(x, y + bob);
+    if (g.createRadialGradient) { const gr = g.createRadialGradient(0, 0, 0, 0, 0, s * 2.2); gr.addColorStop(0, 'rgba(255,240,190,0.55)'); gr.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = gr; g.fillRect(-s * 2.2, -s * 2.2, s * 4.4, s * 4.4); }
+    for (let i = 0; i < 5; i++) { const f = ((t * 0.9 + i * 0.2) % 1); g.globalAlpha = A * (1 - f) * 0.9; E(-s * 0.2 + Math.sin(i * 2.4 + t) * s * 0.5, s * (0.5 + f * 1.4), s * 0.06 * (1 - f) + 0.5, s * 0.06 * (1 - f) + 0.5, '#fff3c4'); }
+    g.globalAlpha = A * 0.75; for (const sd of [-1, 1]) { g.save(); g.scale(sd * (0.75 + fl * 0.25), 1); E(s * 0.55, -s * 0.35, s * 0.55, s * 0.3, '#eaf6ff', -0.5); E(s * 0.42, s * 0.12, s * 0.36, s * 0.2, '#d9eeff', 0.5); g.restore(); }
+    g.globalAlpha = A; g.strokeStyle = '#efc19f'; g.lineWidth = s * 0.1; g.lineCap = 'round'; g.beginPath(); g.moveTo(-s * 0.12, s * 0.6); g.lineTo(-s * 0.14, s * 0.85); g.moveTo(s * 0.12, s * 0.6); g.lineTo(s * 0.16, s * 0.83); g.moveTo(s * 0.15, s * 0.05); g.lineTo(s * 0.55, -s * 0.2); g.stroke();
+    g.fillStyle = '#ef7fb0'; g.beginPath(); g.moveTo(0, -s * 0.15); g.quadraticCurveTo(s * 0.5, s * 0.5, s * 0.36, s * 0.66); g.quadraticCurveTo(0, s * 0.78, -s * 0.36, s * 0.66); g.quadraticCurveTo(-s * 0.5, s * 0.5, 0, -s * 0.15); g.fill();
+    E(0, -s * 0.42, s * 0.3, s * 0.3, '#efc19f'); E(0, -s * 0.62, s * 0.31, s * 0.18, '#f2c14a'); E(s * 0.05, -s * 0.82, s * 0.14, s * 0.13, '#f2c14a'); E(-s * 0.11, -s * 0.4, s * 0.04, s * 0.05, INK); E(s * 0.11, -s * 0.4, s * 0.04, s * 0.05, INK);
+    g.strokeStyle = '#fff3c4'; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(s * 0.55, -s * 0.2); g.lineTo(s * 0.85, -s * 0.6); g.stroke(); const tw = 0.8 + 0.3 * Math.sin(t * 9); g.fillStyle = '#fff3c4'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU, rr = s * (k % 2 ? 0.07 : 0.2) * tw; g.lineTo(s * 0.85 + Math.cos(a) * rr, -s * 0.6 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.restore(); g.globalAlpha = A;
+  }
   function buddy(g, x, y, s, t, o) {
-    const d = doodle(); if (!d) return false; o = o || {};
+    o = o || {}; if (!o.force && !friendOn()) return false; const d = doodle() || SPIRAL;
     const wp = o.walk || 0, wm = o.wm == null ? (o.walk != null ? 1 : 0) : o.wm, leg = s * 0.24, bob = Math.abs(Math.sin(wp)) * leg * 0.35 * wm + Math.sin(t * 2.2) * s * 0.012, hop = (o.hop || 0) * s * 0.5, col = o.mono || d.c, w = s * 0.085, A = g.globalAlpha;
     g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = w * 0.8;
     for (const sd of [-1, 1]) { const ax = x + sd * d.leg * s, ph = wp + (sd < 0 ? 0 : Math.PI), fx = ax + Math.sin(ph) * leg * 0.5 * wm, fy = y - hop - Math.max(0, Math.cos(ph)) * leg * 0.3 * wm; g.beginPath(); g.moveTo(ax, y - leg - bob - hop); g.lineTo(fx, fy); g.lineTo(fx + leg * 0.45, fy); g.stroke(); }
@@ -195,5 +217,5 @@
     down(x, y) { if (!CH.on) return false; if (CH.pick >= 0) return true; let best = -1, bd = 1e9; CH.spots.forEach((s, i) => { const d = Math.hypot(x - s[0], y - s[1]); if (d < s[2] && d < bd) { bd = d; best = i; } }); if (best >= 0) { CH.pick = best; CH.tp = 0; setCoat(best); } return true; },
   };
 
-  window.BB_PAL = { draw, buddy, chooser, COATS, coat, setCoat, LANTERN: [HAND[0], HAND[1] + 0.5], FEET: 2.35 };
+  window.BB_PAL = { draw, buddy, fairy, chooser, COATS, coat, setCoat, nextCoat, friendOn, setFriend, LANTERN: [HAND[0], HAND[1] + 0.5], FEET: 2.35 };
 })();

@@ -81,6 +81,7 @@
     }
 
     // ---------------------------------------------------------------- sound (optional)
+    const nextCoat = () => { const P = typeof window !== 'undefined' && window.BB_PAL; if (P && P.nextCoat) P.nextCoat(); return true; }; // a tap on the child changes its raincoat
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
@@ -177,7 +178,7 @@
       for (let i = 0; i < (reduce ? 6 : 16); i++) { const a = R() * TAU, v = u * (0.15 + R() * 0.5); S.drops.push({ x: p.x, y: p.wy - S.surf, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0, m: 0.5 + R() * 0.5 }); }
       if (!smp('break', 0.65)) { hiss(0.6, 0.2, 900, 220); pew(1.4); } blip(140, 0.4, 0.12, 'sine', 60);
     }
-    function down(x, y) { S.on = true; if (S.surf == null) return; if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2]) smp('kid/hum', 0.3, { rate: 0.8, gap: 500 }); // a curious hum from under the ice
+    function down(x, y) { S.on = true; if (S.surf == null) return; if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2] && nextCoat()) smp('kid/hum', 0.3, { rate: 0.8, gap: 500 }); // a curious hum from under the ice
       S.press = { x, y, wy: y + S.surf, t: 0, cr: makeCracks(9, 5, 0.42), said: 0 }; }
     function up() {
       const p = S.press; if (!p) return; S.press = null;

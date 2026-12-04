@@ -48,6 +48,7 @@
     const al = (a) => { g.globalAlpha = clamp(a, 0, 1) * GA; };
 
     // ---------------------------------------------------------------- sound (optional)
+    const nextCoat = () => { const P = typeof window !== 'undefined' && window.BB_PAL; if (P && P.nextCoat) P.nextCoat(); return true; }; // a tap on the child changes its raincoat
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
@@ -149,7 +150,7 @@
       const x = pts[0], y = pts[1];
       if (len < u * 0.035) { // a tap
         for (const c of S.cr) if (c.sx != null && !c.gone && Math.hypot(x - c.sx, y - c.sy) < Math.max(u * 0.06, c.sr)) { c.hop = 1; if (!smp('squeak', 0.4, { rate: clamp(0.11 / Math.max(c.w, c.h), 0.75, 1.5) })) pip(700, 0.05); smp('hop', 0.3, { delay: 0.05 }); return; }
-        if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2]) { S.joy = 1; if (!smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) pip(520, 0.05); return; }
+        if (S.palAt && Math.hypot(x - S.palAt[0], y - S.palAt[1]) < S.palAt[2] && nextCoat()) { S.joy = 1; if (!smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) pip(520, 0.05); return; }
         const d = seal({ pts: preset('dot', 0.075), col: p.col, kind: 'user', x, lift: Math.max(0, S.ground - y - u * 0.04), draw: 0 }); born(d); return;
       }
       born(fromStroke(pts, p.col));

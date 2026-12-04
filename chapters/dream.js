@@ -90,6 +90,7 @@
     const al = (a) => { g.globalAlpha = clamp(a, 0, 1) * GA; };
 
     // ---------------------------------------------------------------- sound (optional)
+    const nextCoat = () => { const P = typeof window !== 'undefined' && window.BB_PAL; if (P && P.nextCoat) P.nextCoat(); return true; }; // a tap on the child changes its raincoat
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
       const ac = a.ac, out = ac.createGain(); out.connect(a.out);
@@ -318,7 +319,7 @@
       const burst = (col) => { const sx = (x - S.W / 2) / S.u, sy = (y - S.H / 2) / S.u; if (!reduce) for (let k = 0; k < 10; k++) { const a = R() * TAU, v = 0.03 + R() * 0.06; S.sp.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.02, r: 0.004 + R() * 0.005, l: 1, d: 1.4 + R() * 1.2, c: col }); } };
       const list = (S.flocks[w] || []).map((b, k) => [b.X, b.Y, b.s, w * 100 + k]).concat(w === 4 ? S.ringB : []);
       for (const b of list) if (b && b[0] != null && Math.hypot(wx - b[0], wy - b[1]) < b[2] * 0.75) { S.joy[b[3]] = 1; burst('#cfeaff'); if (!smp('flutter', 0.4, { rate: 0.9 + R() * 0.25 })) bell(SCALE[n] * 2, 0.04); smp('chime', 0.22, { rate: [1, 1.125, 1.25, 1.5][n % 4], delay: 0.15 }); return; }
-      if (S.palAt && Math.hypot(wx - S.palAt[0], wy - S.palAt[1]) < S.palAt[2]) { burst('#ffd0dc'); if (S.palAt[3]) smp('kid/giggle', 0.35, { rate: 1.05 }); else smp('kid/yawn', 0.4, { rate: 0.85 }) || smp('kid/ooh', 0.2); return; } // pat the child: a sleepy snuffle, or a glad yip
+      if (S.palAt && Math.hypot(wx - S.palAt[0], wy - S.palAt[1]) < S.palAt[2] && nextCoat()) { burst('#ffd0dc'); if (S.palAt[3]) smp('kid/giggle', 0.35, { rate: 1.05 }); else smp('kid/yawn', 0.4, { rate: 0.85 }) || smp('kid/ooh', 0.2); return; } // pat the child: a sleepy snuffle, or a glad yip
       if (S.grown.length >= 22) S.grown.shift();
       const i = STEMMED[(R() * STEMMED.length) | 0]; S.grown.push({ w, i, x: wx, y: wy + 0.05 / cam.s, h: (0.2 + R() * 0.12) / cam.s, rot: (R() - 0.5) * 0.3, born: S.rt });
       burst('#fff3b0'); if (!smp('bloom', 0.4, { rate: [1, 1.125, 1.25, 1.5, 0.75][n % 5] })) { bell(SCALE[n], 0.06); bell(SCALE[(n + 2) % 8], 0.04, 0.12); }

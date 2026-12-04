@@ -75,6 +75,7 @@
     let g = null, GA = 1;
     const al = (a) => { g.globalAlpha = clamp(a * GA, 0, 1); };
     const TROLL = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.draw) || env.pal || null, LAN = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.LANTERN) || [-0.36, 1.37]; // the companion is the child now (the troll was too scary for the smallest)
+    const PALX = (typeof window !== 'undefined' && window.BB_PAL) || null;
     const ell = (x, y, rx, ry, rot, fill) => { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
     const circ = (x, y, r, fill) => ell(x, y, r, r, 0, fill);
     const GLOW = { warm: glowSprite(hex('#ffd98a')), cool: glowSprite(hex('#bff4ff')), pink: glowSprite(hex('#ffc4e6')), a0: glowSprite(hex('#55f0c4')), a1: glowSprite(hex('#ff8fd6')), a2: glowSprite(hex('#9d8cff')) };
@@ -674,6 +675,11 @@
       for (const p of poofs) { const f = p.l / p.m; g.fillStyle = css(WHITE, (1 - f) * (p.soft ? 0.35 : 0.8)); g.beginPath(); g.arc(p.x, p.y, p.r * (0.6 + f * (p.soft ? 2.4 : 1)), 0, TAU); g.fill(); }
       for (const s of sparks) { const f = s.l / s.m, a = Math.sin(f * Math.PI), r = cu * 0.012 * a; g.fillStyle = css(hex('#fff3c4'), a); g.fillRect(s.x - r * 2, s.y - r * 0.25, r * 4, r * 0.5); g.fillRect(s.x - r * 0.25, s.y - r * 2, r * 0.5, r * 4); }
       for (const r of rings) { const f = r.l / 0.9; g.strokeStyle = css(WHITE, (1 - f) * 0.8); g.lineWidth = u * 0.006 * (1 - f) + 1; g.beginPath(); g.arc(r.x, r.y, u * 0.03 + f * u * 0.3, 0, TAU); g.stroke(); }
+      // a little fairy comes by now and then: tap her, and your own doodle comes along
+      if (PALX && PALX.fairy) { const F = S.fy || (S.fy = { a: 0, got: 0, x: W * 0.6, y: H * 0.3 }), cyc = t % 14, want = !PALX.friendOn() && !F.got && cyc > 3 && cyc < 11.5 ? 1 : 0, c = C.troll;
+        F.a += (want - F.a) * Math.min(1, dt * 2); if (F.got) F.got = Math.max(0, F.got - dt);
+        const fx = F.got ? c.x + c.r * 1.8 : W * (0.52 + 0.3 * Math.sin(t * 0.45)), fy = F.got ? c.y + c.r * 1.2 : H * (0.36 + 0.1 * Math.sin(t * 0.8 + 1)); F.x += (fx - F.x) * Math.min(1, dt * (F.got ? 3 : 1.5)); F.y += (fy - F.y) * Math.min(1, dt * (F.got ? 3 : 1.5));
+        const a = Math.max(F.a, Math.min(1, F.got * 2)); F.r = cu * 0.1; F.vis = F.a > 0.4; if (a > 0.02) { g.globalAlpha = a; PALX.fairy(g, F.x, F.y, cu * 0.05, t); g.globalAlpha = 1; } }
       if (dawn > 0.01) { g.fillStyle = css(hex('#ffe9c9'), dawn * 0.22); g.fillRect(0, 0, W, H); }
       g.restore();
     }
@@ -684,7 +690,8 @@
     function up(x, y) { const q = S.tap; S.tap = null; if (q && Math.hypot(x - q.x, y - q.y) < 14) act(q.x, q.y); }
     function act(x, y) {
       const G = S.geo; if (!G) return;
-      for (const k of ORDER) { const c = C[k]; if ((c.out > 0.5 || k === 'troll') && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) { return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
+      { const F = S.fy; if (F && F.vis && PALX && Math.hypot(x - F.x, y - F.y) < F.r) { PALX.setFriend(true); F.got = 1.3; burst(x, y, 12); if (!smp('crystal', 0.45, { rate: 1.2 })) blip(2093, 1.1, 0.03, 'sine'); smp('kid/giggle', 0.3, { delay: 0.5 }); return; } }
+      for (const k of ORDER) { const c = C[k]; if ((c.out > 0.5 || k === 'troll') && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && PALX && PALX.nextCoat) PALX.nextCoat(); if (k === 'troll' && smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) { return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
       if (y < G.mY(x) - G.cu * 0.02) {
         S.big.push({ x, y, r: G.cu * (0.05 + R() * 0.04), rot: R() * TAU, vr: (R() - 0.5) * 0.9, born: S.t, sd: R() * 99 }); if (S.big.length > 18) S.big.shift();
         burst(x, y, 6); if (!smp('crystal', 0.4, { rate: 0.85 + R() * 0.5 })) { blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); } return;
