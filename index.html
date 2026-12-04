@@ -200,9 +200,6 @@ a{color:inherit;text-decoration:none}a:hover{color:#ee5a2c}
 </div>
 </div>
 <script src="assets/bb-memory.js"></script>
-<script src="chapters/pal.js"></script>
-<script src="chapters/sound.js"></script>
-<script src="chapters/hush.js"></script>
 <script>
 // Raven silhouette samples (x, y in 0..999, grey 0..9), baked from assets/raven.webp so particles never need getImageData.
 const RAVEN_SRC = 'assets/raven.webp';
@@ -564,22 +561,14 @@ class Component extends DCLogic {
     const PX0 = 7.8, PX1 = 9.4, PXK = 1.5, PXS = (PX1 - PX0) * (PXK - 1);
     const unPx = (x) => (x <= PX0 ? x : x < PX1 + PXS ? PX0 + (x - PX0) / PXK : x - PXS); // scroll-space story time -> engine time P
     const rePx = (P) => (P <= PX0 ? P : P < PX1 ? PX0 + (P - PX0) * PXK : P + PXS);        // engine time P -> scroll-space story time
-    // guest chapters: stand-alone modules from chapters/*.js (see chapters/lab.html), spliced into the scroll the way the Bleeding Sky is.
-    // Each owns `span` units of scroll while the engine holds P at `p`, so no other chapter moves. S.gi is the guest on stage
-    // (-1 for none), S.gq its own progress 0..1. `ch` is its place in CH; keep the list sorted by p.
-    const GUESTS = [{ id: 'hush', p: 3.3, span: 2.2, ch: 12, dark: 1 }].filter((G) => window.BB_CHAPTERS && window.BB_CHAPTERS[G.id]);
-    const routeOf = (P) => { const x = rePx(P); return S.kid ? pToKid(x) : x > PI ? x + BSPAN : x; }; // engine time -> scroll-space story time, guests not counted
-    const gBefore = (P) => GUESTS.reduce((a, G) => a + (G.p < P ? G.span : 0), 0), gSum = () => gBefore(1e9);
-    const gStrip = (a) => { let off = 0; for (let i = 0; i < GUESTS.length; i++) { const G = GUESTS[i], at = routeOf(G.p) + off; if (a <= at) break; if (a < at + G.span) return [at - off, i, (a - at) / G.span]; off += G.span; } return [a - off, -1, 0]; };
-    const storyOf = (s) => { const a = gStrip(toStory(s))[0]; return unPx(S.kid ? kidToP(a) : adToP(a)); }, rawOf = (P) => toRaw(routeOf(P) + gBefore(P));
-    const bqOf = (s) => { if (S.kid) return -1; const a = gStrip(toStory(s))[0]; return a > PI && a < PI + BSPAN ? (a - PI) / BSPAN : -1; };
+    const storyOf = (s) => unPx(S.kid ? kidToP(toStory(s)) : adToP(toStory(s))), rawOf = (P) => { const x = rePx(P); return toRaw(S.kid ? pToKid(x) : x > PI ? x + BSPAN : x); };
+    const bqOf = (s) => { if (S.kid) return -1; const a = toStory(s); return a > PI && a < PI + BSPAN ? (a - PI) / BSPAN : -1; };
     const isDark = (i) => (i > 2 && i < 7) || i === 9, chN = (i) => (S.kid && (i === 7 || i === 8 || i === 10 || i === 11) ? { 7: 'IV', 8: 'V', 11: 'VI', 10: 'VII' }[i] : CH[i].n);
-    const cAt = (P) => { if (S.gi >= 0 && GUESTS[S.gi]) return GUESTS[S.gi].ch; if (S.bq >= 0) return 9; const i = chapterAt(P); return S.kid && isDark(i) ? (P > 7 ? 7 : 2) : i; };
-    const DISP = [0, 1, 2, 3, 4, 5, 9, 6, 7, 8, 11, 10]; // reading order of the chapters (?kapitel=n counts in this one)
-    const SHOW = [0, 1, 2, 12, 3, 4, 5, 9, 6, 7, 8, 11, 10]; // the same with the guest chapters in their places: the rail and the menu
-    const jumpRaw = (i) => { const G = GUESTS.find((g) => g.ch === i); if (G) return toRaw(routeOf(G.p) + gBefore(G.p) + G.span * 0.06); if (CH[i] && CH[i].guest) return rawOf(3.2); return i === 9 ? (S.kid ? rawOf(KB1 + 0.02) : toRaw(PI + BSPAN * 0.04 + gBefore(PI))) : i ? rawOf(CH[i].a + 0.1) : 0; };
+    const cAt = (P) => { if (S.bq >= 0) return 9; const i = chapterAt(P); return S.kid && isDark(i) ? (P > 7 ? 7 : 2) : i; };
+    const DISP = [0, 1, 2, 3, 4, 5, 9, 6, 7, 8, 11, 10]; // reading order of the chapters
+    const jumpRaw = (i) => (i === 9 ? (S.kid ? rawOf(KB1 + 0.02) : toRaw(PI + BSPAN * 0.04)) : i ? rawOf(CH[i].a + 0.1) : 0);
     { let m = self.props.mode; if (!m) try { m = localStorage.getItem('bb-mode'); } catch (e) {} S.kid = m !== 'adult'; }
-    RMAX = toRaw((S.kid ? PMAX - KG : PMAX + BSPAN) + PXS + gSum());
+    RMAX = toRaw((S.kid ? PMAX - KG : PMAX + BSPAN) + PXS);
     const CH = [
       { a: 0, n: 'I', cap: 'I — THE UNREAL NORTH · SCROLL, CLICK, PLAY', aria: 'Kapitel I: levende pastelverden med bjerge, skyer, svævende øer, kugler, blomster og en flod' },
       { a: 1.25, n: 'II', cap: 'II — WHERE THE WHALES LEARNED TO SING', aria: 'Kapitel II: stjernehav med en syngende hval af stjernebilleder og svævende vandmænd' },
@@ -593,7 +582,6 @@ class Component extends DCLogic {
       { a: 99, n: 'VII', cap: 'VII — THE BLEEDING SKY', aria: 'Kapitel VII, kun for voksne: en blødende himmel over nåletårne, formørkede planeter og monstre fra det ydre rum, der viser sig i glimt og opløses i støv' },
       { a: 12.9, n: 'XII', cap: 'XII — THE BLOOM', aria: 'Kapitel XII: multiverset folder sig til et frø af lys, og verden farves levende igen af fliser, lyserøde væsner og en karneval-trappe, før alt blomstrer og bliver genfødt' },
       { a: 11.15, n: 'XI', cap: 'XI — THE DRIFT', aria: 'Kapitel XI: vægtløshed. En pige med VR-briller svæver gennem et pastelfarvet rum med raket, Saturn, satellit, planeter, kugler og terninger, som kan kastes og synger når de støder sammen, mens trolden svæver forbi i rumdragt i en line' },
-      { a: 99, n: '\u2726', guest: 'hush', cap: '\u2726 — THE HUSH', aria: 'Stilheden: en stille vinternat med nordlys, hvor dyrene kun kommer frem, når man er helt rolig, og et barn i regnfrakke går gennem sneen med en lygte' },
     ];
     const chapterAt = (P) => { let i = 0, ba = -1; for (let k = 1; k < CH.length; k++) if (P >= CH[k].a - 0.06 && CH[k].a > ba) { i = k; ba = CH[k].a; } return i; }; // CH is not in story order: pick the latest start
     const hash2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -1708,7 +1696,7 @@ class Component extends DCLogic {
       const ci = cAt(S.P);
       menu.innerHTML = '<small>SOUND &amp; CHAOS</small><div class="row"><button type="button" class="pill' + (S.auto ? ' hot' : '') + '" data-mplay="" aria-pressed="' + !!S.auto + '">' + (S.auto ? '&#9632; STOP' : '&#9654; PLAY') + '</button><button type="button" class="pill" data-msnd="">' + (AU.on ? 'SOUND ON' : 'SOUND OFF') + '</button><button type="button" class="pill hot" data-mchaos="">&#10022; CHAOS</button>' + (S.chaos ? '<button type="button" class="pill" data-morder="">ORDER</button>' : '') + '</div>' +
         '<small>WHO IS READING?</small><div class="row"><button type="button" class="pill' + (S.kid ? ' hot' : '') + '" data-mmode="kid" aria-pressed="' + S.kid + '">&#10022; KIDS</button><button type="button" class="pill' + (S.kid ? '' : ' hot') + '" data-mmode="adult" aria-pressed="' + !S.kid + '">&#9790; GROWN-UPS</button></div><small>CHAPTERS</small>' +
-        '<div class="grid">' + SHOW.map((i) => S.kid && isDark(i) ? '' : '<button type="button" class="mi' + (i === ci ? ' on' : '') + '" data-mch="' + i + '"><em>' + chN(i) + '</em>' + ['The Unreal North', 'The Singing Sky', 'Lantern Woods', 'Sunfall', 'Bloody Brilliant', 'Ragnar\u00f6k', 'The Ink', 'Prism', 'Multiverse', 'The Bleeding Sky', 'The Bloom', 'The Drift', 'The Hush'][i] + '</button>').join('') + '</div>' +
+        '<div class="grid">' + DISP.map((i) => S.kid && isDark(i) ? '' : '<button type="button" class="mi' + (i === ci ? ' on' : '') + '" data-mch="' + i + '"><em>' + chN(i) + '</em>' + ['The Unreal North', 'The Singing Sky', 'Lantern Woods', 'Sunfall', 'Bloody Brilliant', 'Ragnar\u00f6k', 'The Ink', 'Prism', 'Multiverse', 'The Bleeding Sky', 'The Bloom', 'The Drift'][i] + '</button>').join('') + '</div>' +
         '<small>&nbsp;</small><div class="row"><a class="pill" href="/about">ABOUT</a><a class="pill" href="https://www.kodekid.app" target="_blank" rel="noopener">BY KODEKID.APP</a></div>';
     }
     function menuOpen(open) {
@@ -1736,7 +1724,7 @@ class Component extends DCLogic {
       b.addEventListener('click', () => { S.sT = jumpRaw(i); S.last = performance.now(); });
       return b;
     });
-    for (const i of SHOW) rail.appendChild(railBtns[i]);
+    for (const i of DISP) rail.appendChild(railBtns[i]);
     let capIdx = -1;
     function uiStep(P, dt) {
       const i = cAt(P);
@@ -1751,9 +1739,9 @@ class Component extends DCLogic {
     // ---------- who is reading? kids (default) skip the dark chapters; grown-ups pass a little gate ----------
     const modeBtn = root.querySelector('[data-mode]'), gate = root.querySelector('[data-gate]');
     function applyMode() {
-      RMAX = toRaw((S.kid ? PMAX - KG : PMAX + BSPAN) + PXS + gSum());
+      RMAX = toRaw((S.kid ? PMAX - KG : PMAX + BSPAN) + PXS);
       modeBtn.setAttribute('data-kid', S.kid ? '1' : '0');
-      railBtns.forEach((b, i) => { b.hidden = (S.kid && isDark(i)) || (!!CH[i].guest && !GUESTS.some((g) => g.ch === i)); b.querySelector('span').textContent = chN(i); b.setAttribute('aria-label', 'Gå til ' + chN(i) + CH[i].cap.split(' · ')[0].replace(/^\S+/, '')); });
+      railBtns.forEach((b, i) => { b.hidden = S.kid && isDark(i); b.querySelector('span').textContent = chN(i); b.setAttribute('aria-label', 'Gå til ' + chN(i) + CH[i].cap.split(' · ')[0].replace(/^\S+/, '')); });
       capIdx = -1; if (S.menuOpen) menuBuild();
     }
     function setMode(kid) {
@@ -2147,7 +2135,7 @@ class Component extends DCLogic {
       return true;
     }
     function bedLoad(i) {
-      const b = AU.beds[i]; if (!b || b.buf || b.loading || b.failed || CH[i].guest) return; b.loading = true; // a guest chapter brings its own music
+      const b = AU.beds[i]; if (!b || b.buf || b.loading || b.failed) return; b.loading = true;
       fetch(BED_SRC(i)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then((ab) => new Promise((res, rej) => AU.ctx.decodeAudioData(ab, res, rej)))
         .then((buf) => { b.buf = buf; b.loading = false; }).catch(() => { b.loading = false; b.failed = true; });
@@ -3865,8 +3853,6 @@ class Component extends DCLogic {
       S.wind *= Math.pow(0.4, dt); S.gust *= Math.pow(0.15, dt);
       if (TILT.on) { const k = reduce ? 0.5 : 1; TILT.x += (TILT.tx * k - TILT.x) * Math.min(1, dt * 4); TILT.y += (TILT.ty * k - TILT.y) * Math.min(1, dt * 4); S.wind = clamp(S.wind + TILT.x * 1.6 * dt * 4, -3, 3); }
       const P = storyOf(S.s), s = Math.min(1, P); S.P = P; S.dtt = dt; S.bq = bqOf(S.s);
-      { const gs = gStrip(toStory(S.s)); S.gi = gs[1]; S.gq = gs[2]; }
-      const GA = S.gi < 0 ? 0 : sstep(0, 0.045, S.gq) * (1 - sstep(0.955, 1, S.gq)); // a guest chapter fades in over the engine's picture and out again
       const BA = S.bq < 0 ? 0 : sstep(0, 0.05, S.bq) * (1 - sstep(0.95, 1, S.bq));
       S.s1 = s; S.dv = sstep(1, 1.42, P);
       D = sstep(0.15, 0.5, s) * (1 - sstep(0.62, 0.9, s)); N = sstep(0.55, 0.92, s);
@@ -3885,7 +3871,7 @@ class Component extends DCLogic {
       S.gl *= Math.pow(0.02, dt); if (P > 5.28 && P < 5.66) S.gl = Math.max(S.gl, 0.9 * sstep(5.28, 5.42, P) * (1 - sstep(5.56, 5.66, P)));
       if (a2 < 1) drawNorth(t, dt, E, s);
       if (a2 > 0 && a3 < 1) drawSky(a2, q2, t, dt, E);
-      if (a3 > 0 && a4 < 1 && GA < 0.999) drawWoods(a3, q3, t, dt, E);
+      if (a3 > 0 && a4 < 1) drawWoods(a3, q3, t, dt, E);
       if (a4 > 0 && a5 < 1) drawSunfall(a4, q4, t, dt, E);
       if (a5 > 0 && a6 < 1) drawRaven(a5, q5, t, dt, E);
       if (P > 3.36 && P < 5.6) {
@@ -3916,11 +3902,10 @@ class Component extends DCLogic {
       if (a11 > 0) drawBloom(a11, q11, t, dt);
       if (P > 6.9 && P < 8.3 && !S.kid) drawBirdsTop(t, dt, bdir);
       if (S.kid && P > KB0 - 0.01 && P < KB1 + 0.06) kidPortal(sstep(KB0 - 0.01, KB1 + 0.06, P), t);
-      guestStep(GA, t, dt);
       if (S.flash > 0) { ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = css(C.cream, S.flash); ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt * 0.8); }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
-      let dk = N; dk = mix(dk, 1, a2); dk = mix(dk, 1, a3); dk = mix(dk, 1 - sstep(0.25, 0.55, q4), a4); dk = mix(dk, 0, a5); dk = mix(dk, 1, a6); dk = mix(dk, 0, sstep(7.25, 7.55, P)); dk = mix(dk, 1, sstep(7.68, 7.8, P) * (1 - a8)); dk = mix(dk, 0, a8); dk = mix(dk, 1, a9); dk = mix(dk, 1, aD); dk = mix(dk, 1 - sstep(0.52, 0.7, q11) * (1 - sstep(0.88, 0.95, q11)), a11); dk = mix(dk, 1, BA); if (GA > 0) dk = mix(dk, GUESTS[S.gi].dark, GA);
+      let dk = N; dk = mix(dk, 1, a2); dk = mix(dk, 1, a3); dk = mix(dk, 1 - sstep(0.25, 0.55, q4), a4); dk = mix(dk, 0, a5); dk = mix(dk, 1, a6); dk = mix(dk, 0, sstep(7.25, 7.55, P)); dk = mix(dk, 1, sstep(7.68, 7.8, P) * (1 - a8)); dk = mix(dk, 0, a8); dk = mix(dk, 1, a9); dk = mix(dk, 1, aD); dk = mix(dk, 1 - sstep(0.52, 0.7, q11) * (1 - sstep(0.88, 0.95, q11)), a11); dk = mix(dk, 1, BA);
       S.dk = Math.round(dk * 40) / 40;
       typo(t, E);
       uiStep(P, dt);
@@ -3932,18 +3917,6 @@ class Component extends DCLogic {
     }
 
     const FPG = { t: 0, n: 0, lite: false };
-    // the guest chapter on stage: made when the reader arrives, drawn over the engine's picture, thrown away when they leave
-    const GST = { inst: null, gi: -1 };
-    function guestDrop() { if (GST.inst) { try { GST.inst.dispose(); } catch (e) {} } GST.inst = null; GST.gi = -1; }
-    function guestStep(GA, t, dt) {
-      if (S.gi < 0 || GA <= 0) { if (GST.inst && S.gi !== GST.gi) guestDrop(); return; }
-      const G = GUESTS[S.gi];
-      if (GST.gi !== S.gi) { guestDrop(); GST.gi = S.gi; try { GST.inst = window.BB_CHAPTERS[G.id].create({ seed: seedP || 1234, reduce, audio: () => (AU.ctx && AU.on ? { ac: AU.ctx, out: AU.master } : null), pal: window.BB_PAL ? window.BB_PAL.draw : null }); } catch (e) { GST.inst = null; } }
-      if (!GST.inst) return;
-      ctx.save(); ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      try { GST.inst.draw(ctx, { W: S.W, H: S.H, t, dt, q: clamp((S.gq - 0.03) / 0.94, 0, 1), A: GA, px: S.px, py: S.py, sv: S.sv / G.span, tx: TILT.x, ty: TILT.y }); } catch (e) {}
-      ctx.restore();
-    }
     function drawNorth(t, dt, E, s) {
       const W = S.W, H = S.H, u = S.u, d = S.dpr;
       ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -4101,7 +4074,6 @@ class Component extends DCLogic {
     const onDown = (e) => {
       if (e.target.closest && e.target.closest('a,button')) return;
       const q = pos(e); S.px = q[0]; S.py = q[1]; S.down = true; S.ty = q[1]; S.tx = q[0]; S.last = performance.now(); S.ptype = e.pointerType;
-      if (S.gi >= 0 && GST.inst) { GST.inst.down(q[0], q[1]); return; } // a guest chapter takes its own taps
       { // grab a figure or a horse; on touch you hold for a moment first, so a quick swipe still scrolls
         const ci = cAt(S.P), grab = ci === 8 ? mvGrab : ci === 7 ? prismGrab : ci === 11 ? driftGrab : null;
         if (grab && grab(q, true)) { if (e.pointerType === 'touch') { S.pend = { grab, q, t: performance.now() }; return; } grab(q); try { root.setPointerCapture(e.pointerId); } catch (er) {} return; } }
@@ -4124,7 +4096,7 @@ class Component extends DCLogic {
       if (e.pointerType === 'touch' && S.down) { const dd = (S.ty - q[1]) * 0.0013 + (chapterAt(S.P) === 7 ? (S.tx - q[0]) * 0.0013 : 0); if (Math.abs(dd) > 0.004 && S.auto) setAuto(false); scrollBy(dd); S.ty = q[1]; S.tx = q[0]; }
       S.px = q[0]; S.py = q[1]; S.last = performance.now();
     };
-    const onUp = () => { S.down = false; if (S.gi >= 0 && GST.inst && GST.inst.up) GST.inst.up(S.px, S.py); if (S.pend) { const pd = S.pend; S.pend = null; if (!S.drag && pd.grab(pd.q)) { const D = S.drag; S.drag = null; if (D.k === 'mv') mvRelease(D); else D.release(D); } } if (S.drag) { const D = S.drag; S.drag = null; if (D.k === 'mv') mvRelease(D); else D.release(D); } };
+    const onUp = () => { S.down = false; if (S.pend) { const pd = S.pend; S.pend = null; if (!S.drag && pd.grab(pd.q)) { const D = S.drag; S.drag = null; if (D.k === 'mv') mvRelease(D); else D.release(D); } } if (S.drag) { const D = S.drag; S.drag = null; if (D.k === 'mv') mvRelease(D); else D.release(D); } };
     const onLeave = () => { S.px = -9999; S.py = -9999; };
     const onWheel = (e) => {
       e.preventDefault();
