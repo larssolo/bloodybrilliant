@@ -90,6 +90,7 @@
     const al = (a) => { g.globalAlpha = clamp(a, 0, 1) * GA; };
 
     // ---------------------------------------------------------------- sound (optional)
+    const FAYC = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.fay) || null; // the little one who brings the reader's doodle along (see pal.js)
     const nextCoat = () => { const P = typeof window !== 'undefined' && window.BB_PAL; if (P && P.nextCoat) P.nextCoat(); return true; }; // a tap on the child changes its raincoat
     function sound() {
       if (S.snd) return S.snd; const a = env.audio && env.audio(); if (!a) return null;
@@ -304,6 +305,7 @@
       // a soft frame, like the edge of a dream
       { const gr = g.createRadialGradient(0, 0, Math.min(hw, hh) * 0.9, 0, 0, Math.hypot(hw, hh) * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,246,230,0.34)'); al(1); g.fillStyle = gr; g.fillRect(-hw, -hh, hw * 2, hh * 2); }
       g.restore(); g.globalAlpha = 1;
+      if (FAYC) { FAYC.draw(g, S.W, S.H, st.t, dt, 'moth', GA); const e = FAYC.event(); if (e) { if (e === 'give') smp('kid/giggle', 0.3, { rate: 1.05 }); else if (e === 'bye' || e === 'pick') smp('flutter', 0.35, { rate: e === 'bye' ? 0.85 : 1.2 }); else smp('chime', 0.3, { rate: e === 'hop' ? 1.5 : 1 }); } }
 
       const sn = S.on ? sound() : null;
       if (sn && sn.tape) { // each fall inwards has its own sigh, and it plays backwards on the way out
@@ -314,7 +316,7 @@
 
     // a tap: a butterfly turns a loop, or a flower grows where you touched
     function down(x, y) {
-      S.on = true; const cam = S.cam; if (!cam || !S.W) return;
+      S.on = true; const cam = S.cam; if (!cam || !S.W) return; if (FAYC && FAYC.down(x, y)) return;
       const wx = (x - S.W / 2) / S.u / cam.s + cam.ox, wy = (y - S.H / 2) / S.u / cam.s + cam.oy, w = cam.lev, n = (R() * 8) | 0;
       const burst = (col) => { const sx = (x - S.W / 2) / S.u, sy = (y - S.H / 2) / S.u; if (!reduce) for (let k = 0; k < 10; k++) { const a = R() * TAU, v = 0.03 + R() * 0.06; S.sp.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.02, r: 0.004 + R() * 0.005, l: 1, d: 1.4 + R() * 1.2, c: col }); } };
       const list = (S.flocks[w] || []).map((b, k) => [b.X, b.Y, b.s, w * 100 + k]).concat(w === 4 ? S.ringB : []);

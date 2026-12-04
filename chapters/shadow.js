@@ -57,6 +57,7 @@
     env = env || {};
     const seed = ((env.seed | 0) || 1234) ^ 0x3a7f11c9, R = rng(seed), reduce = !!env.reduce;
     let g = null, c = null, GA = 1;
+    const FAYC = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.fay) || null; // the little one who brings the reader's doodle along (see pal.js)
     const BUDDY = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.buddy) || null; // the reader's own doodle, as a puppet beside the child
     const S = { W: 0, H: 0, u: 1, cu: 1, P: false, B: [], T: null, tex: null, lx: -1, ly: 0, lz: 1, hold: false, holdT: 0, tap: null, sawUp: false, cam: null, vel: 0, sway: 0, t: 0, q: 0, mag: [1, 1, 1], spawned: [], acts: {}, dust: [], snd: null, on: false, step: 0, big: 0 };
     for (let i = 0; i < 40; i++) S.dust.push({ x: R(), y: R(), z: 0.3 + R() * 0.7, ph: R() * TAU });
@@ -326,6 +327,7 @@
       const lr = u * 0.2, lg = g.createRadialGradient(lx, ly, 0, lx, ly, lr); lg.addColorStop(0, 'rgba(255,246,214,' + (0.5 + fl * 6).toFixed(3) + ')'); lg.addColorStop(0.3, 'rgba(255,214,140,0.18)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); g.globalAlpha = GA; g.fillStyle = lg; g.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
       if (!reduce) for (const d of S.dust) { d.y -= dt * 0.012 * d.z; d.x += Math.sin(t * 0.5 + d.ph) * dt * 0.006 - (dc / W) * 0.4 * d.z; if (d.y < -0.02) d.y = 1.02; if (d.x < -0.02) d.x += 1.04; if (d.x > 1.02) d.x -= 1.04; const dx = d.x * W - lx, dy = d.y * H - ly, a = clamp(1 - Math.hypot(dx, dy) / (u * 0.55), 0, 1) * 0.5 * (0.6 + 0.4 * Math.sin(t * 2 + d.ph)); if (a > 0.02) { g.globalAlpha = GA * a; g.fillStyle = '#fff3c4'; g.fillRect(d.x * W, d.y * H, 1 + d.z * 1.6, 1 + d.z * 1.6); } }
       g.restore();
+      if (FAYC) { FAYC.draw(g, W, H, rt, dt, 'puppet', GA); const e = FAYC.event(); if (e) { if (e === 'pick' || e === 'bye') smp('spin', 0.3, { rate: e === 'bye' ? 0.8 : 1.3 }); else smp('pop', 0.35, { rate: e === 'give' ? 1.5 : e === 'hop' ? 1.8 : 1.1 }); } }
 
       const s = S.on ? sound() : null; if (s) s.dr.gain.setTargetAtTime((1 - S.lz) * 0.35 + S.big * 0.05, s.ac.currentTime, 0.2);
       if (s && s.tape) { // the music dims a little when the lamp comes close; the beats of the story play backwards on the way back
@@ -345,7 +347,7 @@
 
     // a tap: set a puppet off, or put a new one on the stage
     function act(x, y) {
-      if (!S.W) return; const cu = S.cu, m = S.mag[0], bx = S.lx + (x - S.lx) / m, by = S.ly + (y - S.ly) / m;
+      if (!S.W) return; if (FAYC && FAYC.down(x, y)) return; const cu = S.cu, m = S.mag[0], bx = S.lx + (x - S.lx) / m, by = S.ly + (y - S.ly) / m;
       for (const o of company.concat(S.spawned)) if (o.sx != null && Math.hypot(x - o.sx, y - o.sy) < o.sr && !o.gone) { const st = S.acts[o.id] || (S.acts[o.id] = { a: 0, said: 0 }); st.a = 1; st.spin = 1; smp('spin', 0.35, { rate: 0.9 + R() * 0.3 }); note(o.id | 0, 0.08); note((o.id | 0) + 2, 0.06, 0.09); return; }
       const air = by < S.GY - cu * 0.28, wet = !air && S.sea && S.sea(bx + S.cam) > 0.5, kinds = air ? AIR : GROUND, kind = wet ? 'fish' : kinds[(R() * kinds.length) | 0], s = cu * (air ? 0.045 + R() * 0.03 : wet ? 0.05 : 0.05 + R() * 0.03);
       S.spawned.push({ id: 1000 + ((R() * 1e6) | 0), kind, wx: bx + S.cam, y: air ? by : wet ? S.GY - cu * 0.1 : S.GY - cu * 0.004, s, dir: x > S.lx ? -1 : 1, ph: R() * TAU, lean: (R() - 0.5) * 0.6, born: S.t });
