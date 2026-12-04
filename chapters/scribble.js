@@ -223,7 +223,7 @@
       if (PAL) {
         al(0.14); g.fillStyle = '#3b3340'; g.beginPath(); g.ellipse(palX, ground + r * 0.1, r * 1.1, r * 0.16, 0, 0, TAU); g.fill();
         const pen = S.pen && has, tgt = pen ? [st.px, st.py] : drawing ? [palX - r * 2, ground - r * 1.5] : kEnd > 0.02 ? [bookX, bookY] : null, joy = Math.max(S.joy > 0.5 ? 1 : S.joy * 2, sstep(0.975, 1, q));
-        al(1); PAL(g, palX, palY, r, rt, { prop: 'crayon', crayon: COLS[drawing ? drawing.col : S.pen ? S.pen.col : S.ci], walk: S.walk, wm: S.mv, wave: joy, lx: tgt ? clamp((tgt[0] - palX) / (u * 0.35), -1, 1) : 0, ly: tgt ? clamp((tgt[1] - (palY + r * 0.3)) / (u * 0.3), -1, 1) : 0 });
+        al(1); PAL(g, palX, palY, r, rt, { friend: false, prop: 'crayon', crayon: COLS[drawing ? drawing.col : S.pen ? S.pen.col : S.ci], walk: S.walk, wm: S.mv, wave: joy, lx: tgt ? clamp((tgt[0] - palX) / (u * 0.35), -1, 1) : 0, ly: tgt ? clamp((tgt[1] - (palY + r * 0.3)) / (u * 0.3), -1, 1) : 0 });
         S.palAt = [palX, palY + r, r * 1.7];
       }
       // ---- into the book they go: the nearest first, in a high hop, and there they are on the page

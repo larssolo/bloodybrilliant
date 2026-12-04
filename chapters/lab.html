@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   <canvas class="cv" id="cv" role="img" aria-label="Chapter lab"></canvas>
   <div class="grain"></div><div class="paper"></div>
 </div>
-<div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><div class="bar"><i id="bar"></i></div><span id="read"></span><span id="pick"></span></div>
+<div class="dev" id="dev"><button type="button" id="snd" aria-pressed="false">SOUND</button><button type="button" id="coat">COAT</button><div class="bar"><i id="bar"></i></div><span id="read"></span><span id="pick"></span></div>
 <script src="pal.js"></script>
 <script src="sound.js"></script>
 <script src="hush.js"></script>
@@ -80,12 +80,14 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
   // phones only hand out their tilt after a touch has asked for it
   let asked = false; const askTilt = () => { if (asked) return; asked = true; try { const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(() => {}); } catch (er) {} };
   st.addEventListener('pointerup', askTilt);
-  st.addEventListener('pointerdown', (e) => { if (touch(e)) { S.touchY = e.clientY; S.sx = e.clientX; S.sy = e.clientY; S.mode = ch && ch.drag ? 'wait' : 'both'; } S.px = e.clientX; S.py = e.clientY; if (ch) ch.down(e.clientX, e.clientY); });
+  st.addEventListener('pointerdown', (e) => { if (touch(e)) { S.touchY = e.clientY; S.sx = e.clientX; S.sy = e.clientY; S.mode = ch && ch.drag ? 'wait' : 'both'; } S.px = e.clientX; S.py = e.clientY; if (PICK && PICK.active()) { PICK.down(e.clientX, e.clientY); S.mode = 'both'; return; } if (ch) ch.down(e.clientX, e.clientY); });
   const release = (e) => { if (ch && ch.up) ch.up(e.clientX, e.clientY); if (touch(e)) { S.touchY = null; S.px = S.py = -9999; } };
   st.addEventListener('pointerup', release); st.addEventListener('pointercancel', release);
   window.addEventListener('keydown', (e) => { const k = { ArrowDown: 0.04, ArrowRight: 0.04, PageDown: 0.15, ' ': 0.15, ArrowUp: -0.04, ArrowLeft: -0.04, PageUp: -0.15, Home: -1, End: 1 }[e.key]; if (k) { e.preventDefault(); S.qT = clamp(S.qT + k, 0, 1); } });
   window.addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; S.tx = clamp(e.gamma / 35, -1, 1); S.ty = clamp((e.beta - 45) / 35, -1, 1); });
 
+  const PICK = window.BB_PAL && window.BB_PAL.chooser; if (PICK && window.BB_PAL.coat() == null && Q.get('ui') !== '0') PICK.open();
+  { const b = document.getElementById('coat'); b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.addEventListener('click', (e) => { e.stopPropagation(); if (PICK) PICK.open(); }); }
   const bar = document.getElementById('bar'), read = document.getElementById('read');
   for (const k of Object.keys(window.BB_CHAPTERS || {})) if (k !== id) { const a = document.createElement('a'); a.href = '?c=' + k; a.textContent = k.toUpperCase(); a.style.cssText = 'color:inherit;margin-left:10px'; a.addEventListener('pointerdown', (e) => e.stopPropagation()); document.getElementById('pick').appendChild(a); }
   function frame(now) {
@@ -96,6 +98,7 @@ html,body{margin:0;height:100%;background:#fffdf0;overflow:hidden}
     const frameSt = { W: S.W, H: S.H, t: S.t, dt, q: S.q, A, px: S.px, py: S.py, sv: S.sv, tx: S.tx, ty: S.ty };
     if (forced != null) frameSt.calm = forced;
     if (ch) ch.draw(g, frameSt);
+    if (PICK && PICK.active()) PICK.draw(g, S.W, S.H, S.t, dt, S.px, S.py); // the first visit: choose a raincoat
     bar.style.width = (S.q * 100).toFixed(1) + '%'; read.textContent = (mod ? mod.name.toUpperCase() : 'NO SUCH CHAPTER') + ' · ' + S.q.toFixed(2);
     requestAnimationFrame(frame);
   }

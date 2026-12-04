@@ -5,7 +5,7 @@
  * through the night to dawn: far peaks, a long breathing ridge, the trees and the snowdrifts all
  * pass at their own speed. Rush, and everyone ducks and the birds take off; stop, and whoever lives
  * there comes out: an owl with two owlets and a hare with her young; further in a fox with a cub
- * and a deer with a fawn at a pond; at the end the child with a lantern, a moose with flowers in
+ * and a deer with a fawn at a pond; the child who tiptoes along with a lantern all the way, a moose with flowers in
  * its antlers, the northern lights, and the ridge opens its eyes, because it was a sleeping giant.
  * In between: birds on the pines, stoats that pop out of the snow, squirrels on the birches.
  *
@@ -624,17 +624,18 @@
         drawHare(c, t, lk[0], lk[1]);
       }
       { const sw = W * (P ? 0.55 : 0.24);
-        for (let i = Math.floor(oN / sw) - 1; i <= Math.floor((oN + W) / sw) + 1; i++) { const x = (i + 0.5 + (hash(i * 4.4) - 0.5) * 0.6) * sw - oN; if (hash(i * 1.9) < 0.2 || (x > L.hareX - cu * 0.12 && x < L.hareX + cu * 0.2) || Math.abs(x - L.trollX) < cu * 0.16) continue; stoat(i, x, nY(x), cu * 0.027, t); } }
+        for (let i = Math.floor(oN / sw) - 1; i <= Math.floor((oN + W) / sw) + 1; i++) { const x = (i + 0.5 + (hash(i * 4.4) - 0.5) * 0.6) * sw - oN; if (hash(i * 1.9) < 0.2 || (x > L.hareX - cu * 0.12 && x < L.hareX + cu * 0.2) || Math.abs(x - C.troll.x) < cu * 0.16) continue; stoat(i, x, nY(x), cu * 0.027, t); } }
       const tr = C.troll;
       {
-        const c = tr, e = sstep(0, 1, c.out); c.r = cu * 0.055; c.x = L.trollX; const crest = nY(c.x);
-        // hidden, only the bobble of its hat shows over the drift; in the quiet the child sits up, hat, scarf, lantern and all
-        c.y = mix(crest + c.r * (1.05 + S.duck * 1.2), crest - c.r * 2.3, e);
+        const c = tr, e = 1; c.r = cu * 0.055; c.x = mix(W * (P ? 0.2 : 0.13), W * (P ? 0.68 : 0.7), sstep(0.84, 1, cq)); const crest = nY(c.x); // at your side all the way; at the end it walks ahead to the moose
+        const dN = oN - (S.pN == null ? oN : S.pN); S.pN = oN; S.pwm = (S.pwm || 0) + (clamp(Math.abs(dN) / dt / (cu * 0.25), 0, 1) - (S.pwm || 0)) * Math.min(1, dt * 5);
+        // it tiptoes along the near drift with its lantern, hat and scarf; at a sudden noise it ducks
+        c.y = crest - c.r * (2.3 - S.duck * 0.45);
         const lxp = c.x + c.r * LAN[0], lyp = c.y + c.r * LAN[1], fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3), gl = (0.25 + e * 0.75) * (1 - S.duck * 0.6) * (1 - dawn * 0.7);
         glow('warm', lxp, lyp, c.r * (2.4 + e * 3 + c.joy * 1.5) * fl, gl * (0.26 + 0.2 * night));
         if (TROLL) {
           const lk = look(c); al(1);
-          TROLL(g, c.x, c.y, c.r, t, { lx: lk[0], ly: lk[1], bl: c.bl, jump: c.joy * 0.6, wave: clamp(c.joy, 0, 1), rot: Math.sin(t * 1.3) * 0.04 + c.joy * Math.sin(t * 9) * 0.05, walk: 0, wm: 0, suit: 'winter', hat: 'knit', scarf: '#f6c333', prop: 'lantern', glow: gl * fl });
+          TROLL(g, c.x, c.y, c.r, t, { lx: lk[0], ly: lk[1], bl: c.bl, jump: c.joy * 0.6, wave: clamp(c.joy, 0, 1), rot: Math.sin(t * 1.3) * 0.04 + c.joy * Math.sin(t * 9) * 0.05, walk: oN / (cu * 0.07), wm: S.pwm, suit: 'winter', hat: 'knit', scarf: '#f6c333', prop: 'lantern', glow: gl * fl });
           al(1);
         } else { g.strokeStyle = css(INK); g.lineWidth = c.r * 0.06; g.beginPath(); g.moveTo(lxp, lyp - c.r * 0.42); g.lineTo(lxp, lyp - c.r * 0.28); g.stroke(); ell(lxp, lyp, c.r * 0.22, c.r * 0.3, 0, css(mixc(ORANGE, YEL, 0.4 + 0.3 * fl))); ell(lxp, lyp, c.r * 0.1, c.r * 0.17, 0, css(hex('#fff3c4'))); }
       }
@@ -647,7 +648,7 @@
       { const fw = W * (P ? 0.4 : 0.17);
         for (let i = Math.floor(oN / fw) - 1; i <= Math.floor((oN + W) / fw) + 1; i++) {
           const x = (i + 0.5 + (hash(i * 9.1) - 0.5) * 0.7) * fw - oN, k = ((i % 3) + 3) % 3, th = 0.25 + k * 0.2;
-          if (hash(i * 2.7) < 0.2 || (x > L.hareX - cu * 0.13 && x < L.hareX + cu * 0.17) || Math.abs(x - L.trollX) < cu * 0.13) continue;
+          if (hash(i * 2.7) < 0.2 || (x > L.hareX - cu * 0.13 && x < L.hareX + cu * 0.17) || Math.abs(x - C.troll.x) < cu * 0.13) continue;
           const touch = has && st.py > H * 0.45 ? clamp(1.3 - Math.abs(x - st.px) / (cu * 0.14), 0, 1) : 0;
           flower(x, nY(x) + cu * 0.02, cu * (0.06 + hash(i * 3.7) * 0.03) * (1 + touch * 0.15), Math.max(sstep(th, th + 0.3, hush) * (1 - S.duck * 0.85), touch), FC[k], t + touch * Math.sin(t * 9) * 0.2, i * 1.9, night);
         } }
@@ -683,7 +684,7 @@
     function up(x, y) { const q = S.tap; S.tap = null; if (q && Math.hypot(x - q.x, y - q.y) < 14) act(q.x, q.y); }
     function act(x, y) {
       const G = S.geo; if (!G) return;
-      for (const k of ORDER) { const c = C[k]; if (c.out > 0.5 && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) { return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
+      for (const k of ORDER) { const c = C[k]; if ((c.out > 0.5 || k === 'troll') && Math.hypot(x - c.x, y - (c.y - c.r * 0.5)) < c.r * 1.7) { c.pet = 2.4; c.trust = Math.max(c.trust, 0.75); burst(x, y, 8); if (k === 'troll' && smp('kid/giggle', 0.4, { rate: 0.95 + R() * 0.15 })) { return; } if (k === 'owl' || k === 'moose' || !smp('squeak', 0.4, { rate: { hare: 1.35, fox: 1.05, deer: 0.9, troll: 0.75 }[k] || 1 })) VOICE[k](); return; } }
       if (y < G.mY(x) - G.cu * 0.02) {
         S.big.push({ x, y, r: G.cu * (0.05 + R() * 0.04), rot: R() * TAU, vr: (R() - 0.5) * 0.9, born: S.t, sd: R() * 99 }); if (S.big.length > 18) S.big.shift();
         burst(x, y, 6); if (!smp('crystal', 0.4, { rate: 0.85 + R() * 0.5 })) { blip(1568, 0.9, 0.03, 'sine'); blip(2093, 1.1, 0.022, 'sine', 0, 0.07); blip(3136, 1.2, 0.012, 'sine', 0, 0.14); } return;

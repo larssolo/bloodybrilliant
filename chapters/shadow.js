@@ -57,6 +57,7 @@
     env = env || {};
     const seed = ((env.seed | 0) || 1234) ^ 0x3a7f11c9, R = rng(seed), reduce = !!env.reduce;
     let g = null, c = null, GA = 1;
+    const BUDDY = (typeof window !== 'undefined' && window.BB_PAL && window.BB_PAL.buddy) || null; // the reader's own doodle, as a puppet beside the child
     const S = { W: 0, H: 0, u: 1, cu: 1, P: false, B: [], T: null, tex: null, lx: -1, ly: 0, lz: 1, hold: false, holdT: 0, tap: null, sawUp: false, cam: null, vel: 0, sway: 0, t: 0, q: 0, mag: [1, 1, 1], spawned: [], acts: {}, dust: [], snd: null, on: false, step: 0, big: 0 };
     for (let i = 0; i < 40; i++) S.dust.push({ x: R(), y: R(), z: 0.3 + R() * 0.7, ph: R() * TAU });
     S.moths = []; for (let i = 0; i < 7; i++) S.moths.push({ ph: R() * TAU, sp: (1.2 + R() * 1.6) * (i % 2 ? 1 : -1), r: 0.6 + R() * 0.8, k: 1.4 + R() * 3 });
@@ -281,7 +282,7 @@
       { const moving = Math.abs(S.vel) > cu * 0.02; if (moving && afloat < 0.3) { S.step += Math.abs(dc); if (S.step > cu * 0.2) { S.step = 0; if (S.on) pluck(98 + (R() < 0.5 ? 0 : 12), 0.025); } }
         line(Math.max(1.5, tr * 0.1), [tX, tY - tr * 0.4, tX + S.sway * tr * 2, H + 20]);
         if (afloat > 0.3) { c.save(); c.translate(tX, tY + tr * 0.1); c.rotate(Math.sin(t * 1.3) * 0.05); c.beginPath(); c.moveTo(-tr * 2.3, -tr * 0.55); c.quadraticCurveTo(0, tr * 1.1, tr * 2.3, -tr * 0.55); c.closePath(); c.fill(); const rw = Math.sin(cam / (cu * 0.09)) * 0.5; c.save(); c.translate(-tr * 0.9, -tr * 0.9); c.rotate(0.9 + rw); line(tr * 0.11, [0, -tr * 0.6, 0, tr * 2.1]); E(0, tr * 2.25, tr * 0.18, tr * 0.4); c.restore(); c.restore(); }
-        c.save(); c.translate(tX, tY + (afloat > 0.3 ? tr * 0.25 : 0)); c.rotate(Math.sin(t * 1.3) * 0.03 + S.sway * 0.25); c.scale(tr, tr); trollPup(t, afloat > 0.3 ? 0 : cam / (cu * 0.06), S.big, 0.2 + S.big * 0.8 + (S.hold ? 0.5 : 0)); c.restore(); }
+        c.save(); c.translate(tX, tY + (afloat > 0.3 ? tr * 0.25 : 0)); c.rotate(Math.sin(t * 1.3) * 0.03 + S.sway * 0.25); c.scale(tr, tr); trollPup(t, afloat > 0.3 ? 0 : cam / (cu * 0.06), S.big, 0.2 + S.big * 0.8 + (S.hold ? 0.5 : 0)); if (BUDDY && afloat <= 0.3) BUDDY(c, -1.75, 0, 1.1, t, { walk: cam / (cu * 0.06) + 1, wm: clamp(Math.abs(S.vel) / (cu * 0.2), 0, 1), mono: c.fillStyle, eye: '#f4ead2', hop: S.big * Math.abs(Math.sin(t * 7)) * 0.4 }); c.restore(); }
 
       // ============ front row: the ground, the sea, and the company
       use(S.B[0]);
